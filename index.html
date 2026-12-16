@@ -1,18 +1,31 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multimodal Research Dashboard</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#17243a;font:14px system-ui,sans-serif}header{background:white;border-bottom:1px solid #dce3ed;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:19px}small,.muted{color:#52657b}main{max-width:1150px;margin:auto;padding:28px 18px}h1{font-size:30px;margin:0 0 8px}h2{font-size:17px;margin:0 0 14px}p{line-height:1.6;margin:8px 0 16px}.notice{border-left:3px solid #2868af;background:#eaf2fb;padding:12px 16px;margin:18px 0}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}button,select,input,textarea{font:inherit}button{background:#fff;border:1px solid #bccbdb;border-radius:6px;padding:10px 14px;cursor:pointer;color:#17243a}button.primary,button.active{background:#245d99;color:white;border-color:#245d99}button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.card{background:white;border:1px solid #dce3ed;border-radius:9px;padding:19px;margin-bottom:18px;min-width:0}video{width:100%;max-height:360px;aspect-ratio:16/9;object-fit:contain;background:#182637;border-radius:6px}.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.kpi{padding:14px;background:#f5f8fc;border:1px solid #e1e7ef;border-radius:6px}.kpi strong{display:block;font-size:26px;margin:5px 0}.bar{height:6px;background:#dce6f0;border-radius:6px;margin:5px 0 12px;overflow:hidden}.bar i{display:block;background:#3979b7;height:100%;width:0}.row{display:flex;justify-content:space-between;gap:10px}.table{overflow:auto;max-height:320px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#f5f8fc;position:sticky;top:0}textarea{width:100%;padding:10px;border:1px solid #c6d2df;border-radius:6px;min-height:85px;resize:vertical}label{display:block;margin:10px 0 6px}canvas{width:100%;height:160px}footer{padding:10px 0;color:#52657b}.hidden{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:24px}header{padding:14px 18px}}
-.auto-evidence-table{max-height:480px}.auto-evidence-table table{white-space:normal;min-width:760px}.auto-evidence-table td{vertical-align:top;min-width:110px;overflow-wrap:anywhere}.auto-evidence-table td:nth-child(2),.auto-evidence-table td:nth-child(4){min-width:210px}.auto-evidence-table td:first-child{min-width:28px}.auto-evidence-table a{color:#245d99}</style></head><body><header><b>Multimodal Lab <small> / V2.2</small></b><small>RESEARCH PROTOTYPE</small></header><main>
-<h1>Tipu-tipu Detector (Lie Detector)</h1><p class="muted">berdasarkan gerak muka dan suara, mungkin bisa jadi "Early Warning". seseorang tipu2 apa tidak.</p>
+.auto-evidence-table{max-height:480px}.auto-evidence-table table{white-space:normal;min-width:760px}.auto-evidence-table td{vertical-align:top;min-width:110px;overflow-wrap:anywhere}.auto-evidence-table td:nth-child(2),.auto-evidence-table td:nth-child(4){min-width:210px}.auto-evidence-table td:first-child{min-width:28px}.auto-evidence-table a{color:#245d99}.easy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.easy-grid .kpi{min-width:0}.easy-grid .na-value{color:#52657b}.easy-grid small{line-height:1.45;display:block}.easy-grid .kpi strong{font-size:27px}@media(max-width:760px){.easy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:370px){.easy-grid{grid-template-columns:1fr}}</style></head><body><header><b>Multimodal Lab <small> / V2.3</small></b><small>RESEARCH PROTOTYPE</small></header><main>
+<h1>Tipu-tipu Detector (Lie Detector)</h1><p class="muted">Observasi gerak wajah dan suara, serta pemeriksaan konsistensi pernyataan. Tidak menentukan kejujuran seseorang.</p>
 <div class="tabs"><button id="p1">01 &nbsp; Visual</button><button id="p2" class="active">02 &nbsp; Multimodal</button></div>
+<section class="card" aria-labelledby="easyHeading">
+<h2 id="easyHeading">Ringkasan hasil pemeriksaan</h2>
+<div class="easy-grid">
+  <div class="kpi"><small>Probabilitas seseorang berbohong</small><strong class="na-value">N/A</strong><small>Belum dapat diestimasi oleh model yang tervalidasi.</small></div>
+  <div class="kpi audio"><small>Pernyataan perlu verifikasi</small><strong id="easyFlagRate">N/A</strong><small id="easyFlagNote">Belum ada pembandingan referensi.</small></div>
+  <div class="kpi audio"><small>Cakupan pemeriksaan referensi</small><strong id="easyCoverage">N/A</strong><small id="easyCoverageNote">Belum ada pemeriksaan.</small></div>
+  <div class="kpi audio"><small>Perbedaan terhadap ucapan sebelumnya</small><strong id="easyHistory">N/A</strong><small id="easyHistoryNote">Riwayat ucapan bukan bukti independen.</small></div>
+</div>
+<p class="muted audio" id="easyStatus" role="status">Jalankan pemeriksaan referensi otomatis setelah transkrip dikoreksi.</p>
+<small>Persentase perlu verifikasi adalah jumlah kandidat pernyataan dengan minimal satu kontradiksi NLI kuat (≥85%) dibagi kandidat yang berhasil dibandingkan dengan sumber. Sumber dapat keliru; 0% bukan bukti kejujuran. Jangan gunakan hasil sebagai penentu apakah seseorang berbohong.</small>
+<div class="actions audio"><a href="#autoSection" style="color:#245d99">Ke pemeriksaan otomatis</a><button id="easyExport" disabled>Unduh ringkasan CSV</button></div>
+</section>
 <div class="grid"><div><section class="card"><h2>01 / Input</h2><label><input type="checkbox" id="consent"> Saya memiliki izin untuk memproses rekaman ini.</label><video id="v" playsinline controls></video><div class="actions"><button id="live" class="primary">Mulai webcam</button><button id="stop">Stop</button><label style="margin:0"><input id="file" type="file" accept="video/*,audio/*"></label></div><p id="status" role="status">Siap. Pilih webcam atau video. Model diunduh saat pertama kali digunakan.</p><small>Video dianalisis saat diputar. Batas sesi 5 menit. Tidak ada upload rekaman ke server aplikasi.</small></section>
 <section class="card"><h2>03 / Timeline pengukuran</h2><canvas id="chart" width="700" height="180"></canvas><p class="muted">Biru: cakupan wajah tunggal · Oranye: jawOpen (koefisien visual)</p><div class="table"><table><thead><tr><th>Detik</th><th>Cakupan</th><th>Kedip*</th><th>Rahang*</th><th>Pitch Hz</th><th>Level dBFS</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button id="csv">Export CSV</button><button id="clear">Hapus sesi</button></div><small>*Rata-rata koefisien blendshape, bukan frekuensi kedipan atau skor emosi.</small></section></div>
 <div><section class="card"><h2>02 / Observasi saat ini</h2><div class="kpis"><div class="kpi"><small>Cakupan wajah</small><strong id="coverage">—</strong></div><div class="kpi"><small>Sampel valid</small><strong id="samples">—</strong></div><div class="kpi audio"><small>Pitch (estimasi)</small><strong id="pitch">—</strong></div><div class="kpi audio"><small>Level suara</small><strong id="rms">—</strong></div></div><div style="margin-top:18px" id="features"></div><small>berdasarkan mimik muka di video.</small></section>
-<section class="card audio"><h2>04 / Transkrip &amp; referensi</h2><p class="muted">Transkripsi pakai Whisper Tiny. jadi perlu dicek kalau ada kata yang tidak sesuai.</p><div class="actions"><select id="lang"><option value="indonesian">Indonesia</option><option value="english">English</option></select><button id="asr">Transkripsi sumber terakhir</button></div><label for="statement">Transkrip / pernyataan (koreksi sebelum review)</label><textarea id="statement" placeholder="Masukkan atau koreksi transkrip"></textarea><p><a href="#autoSection" style="color:#245d99">Gunakan referensi otomatis V2.2</a></p><label for="reference">Fakta referensi manual (opsional; sudah diverifikasi)</label><textarea id="reference" placeholder="Masukkan satu fakta referensi"></textarea><label><input type="checkbox" id="verified"> Saya telah mengecek transkrip dan sumber referensi.</label><button id="review" class="primary">Bandingkan teks (NLI)</button><p id="reviewout" role="status">Belum diperiksa. NLI mengukur hubungan teks, bukan niat atau kebenaran.</p>
-<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Skor NLI kontradiksi teks</small><strong id="nliContradiction">N/A</strong></div><div class="kpi"><small>Pasangan referensi ditandai</small><strong id="reviewRate">N/A</strong><small id="reviewCounts">0 pasangan dievaluasi</small></div></div>
+<section class="card audio"><h2>04 / Transkrip &amp; referensi</h2><p class="muted">Transkripsi pakai Whisper Tiny. jadi perlu dicek kalau ada kata yang tidak sesuai.</p><div class="actions"><select id="lang"><option value="indonesian">Indonesia</option><option value="english">English</option></select><button id="asr">Transkripsi sumber terakhir</button></div><label for="statement">Transkrip / pernyataan (koreksi sebelum review)</label><textarea id="statement" placeholder="Masukkan atau koreksi transkrip"></textarea><p><a href="#autoSection" style="color:#245d99">Gunakan referensi otomatis V2.3</a></p><label for="reference">Fakta referensi manual (opsional; sudah diverifikasi)</label><textarea id="reference" placeholder="Masukkan satu fakta referensi"></textarea><label><input type="checkbox" id="verified"> Saya telah mengecek transkrip dan sumber referensi.</label><button id="review" class="primary">Bandingkan teks (NLI)</button><p id="reviewout" role="status">Belum diperiksa. NLI mengukur hubungan teks, bukan niat atau kebenaran.</p>
+<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Skor pertentangan dua teks (NLI)</small><strong id="nliContradiction">N/A</strong></div><div class="kpi"><small>Pasangan teks yang perlu dicek</small><strong id="reviewRate">N/A</strong><small id="reviewCounts">0 pasangan dievaluasi</small></div></div>
 <div style="margin-top:14px"><div class="row"><span>Selaras (entailment)</span><span id="nliEntailment">—</span></div><div class="bar"><i id="entailBar"></i></div><div class="row"><span>Netral / tidak cukup bukti</span><span id="nliNeutral">—</span></div><div class="bar"><i id="neutralBar"></i></div></div>
-<small>Skor kelas NLI (softmax) menunjukkan seberapa kuat model AI mengklasifikasikan hubungan antara suatu pernyataan dengan teks referensinya.</small>
+<small>Skor kelas NLI (softmax) mengukur hubungan antar-teks, belum terkalibrasi sebagai probabilitas. Angka kontradiksi bukan probabilitas berbohong.</small>
 <div class="actions"><button id="reviewCsv">Export review CSV</button><button id="resetReview">Hapus hasil review</button></div></section>
-<section class="card">
+</div></div><section class="card audio" id="autoSection">
+<h2>05 / Pemeriksaan referensi otomatis</h2>
 <p class="muted">Gunakan transkrip yang sudah dikoreksi di bagian 04. Sistem memilih kandidat kalimat dan kutipan yang relevan, lalu membandingkan teks; referensi belum merupakan fakta terverifikasi.</p>
 <label><input type="checkbox" id="autoHistory" checked> Bandingkan dengan ucapan sebelumnya dalam transkrip ini</label>
 <label for="autoDocs">Dokumen pembanding (opsional, diproses lokal)</label>
@@ -204,8 +217,54 @@ function planClaims(transcript,pool,historyEnabled){
   }
   return {count:units.length,processed:claims.length,plan};
 }
+// V2.3 descriptive summary. Never estimate individual deception probability.
+let easySummary=null;
+function summarizeStatementChecks(rows,total,processed){
+  const size=Number.isInteger(total)&&total>=0?total:0;
+  const done=Number.isInteger(processed)?Math.max(0,Math.min(size,processed)):0;
+  const out={candidate_statements:size,processed_statements:done,lie_probability_pct:null,lie_probability_status:'Tidak dapat diestimasi — model terkalibrasi belum tersedia'};
+  for(const [prefix,kinds] of [['reference',new Set(['document','manual','public'])],['history',new Set(['history'])]]){
+    const assessed=new Set(),flagged=new Set(),supported=new Set();
+    for(const row of rows){
+      const id=row.claimId,d=row.dist;
+      if(!Number.isInteger(id)||id<1||id>done||!kinds.has(row.evidence?.sourceType)||!d)continue;
+      const v=[d.contradiction,d.entailment,d.neutral];
+      if(!v.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||Math.abs(v.reduce((a,b)=>a+b,0)-1)>.001)continue;
+      assessed.add(id);
+      if(d.contradiction>=.85)flagged.add(id);
+      if(d.entailment>=.85)supported.add(id);
+    }
+    Object.assign(out,{
+      [prefix+'_assessed']:assessed.size,[prefix+'_flagged']:flagged.size,[prefix+'_not_assessed']:size-assessed.size,
+      [prefix+'_conflicting']:[...flagged].filter(id=>supported.has(id)).length,
+      [prefix+'_flagged_pct']:assessed.size?100*flagged.size/assessed.size:null,
+      [prefix+'_coverage_pct']:size?100*assessed.size/size:null
+    });
+  }
+  return out;
+}
+function renderEasySummary(summary=null,pending=false){
+  easySummary=summary;
+  const fmtValue=x=>Number.isFinite(x)?x.toFixed(1)+'%':'N/A';
+  $('easyFlagRate').textContent=fmtValue(summary?.reference_flagged_pct);
+  $('easyCoverage').textContent=fmtValue(summary?.reference_coverage_pct);
+  $('easyHistory').textContent=fmtValue(summary?.history_flagged_pct);
+  $('easyFlagNote').textContent=summary?summary.reference_flagged+'/'+summary.reference_assessed+' kandidat yang diperiksa; '+summary.reference_conflicting+' memiliki hasil yang bertentangan antarsumber.':'Belum ada pembandingan referensi.';
+  $('easyCoverageNote').textContent=summary?summary.reference_assessed+'/'+summary.candidate_statements+' kandidat; '+summary.reference_not_assessed+' belum diperiksa.':'Belum ada pemeriksaan.';
+  $('easyHistoryNote').textContent=summary?summary.history_flagged+'/'+summary.history_assessed+' kandidat dibandingkan dengan riwayat; bukan bukti independen.':'Riwayat ucapan bukan bukti independen.';
+  $('easyStatus').textContent=pending?'Sedang membandingkan pernyataan. Ringkasan muncul setelah proses selesai.':summary?'Selesai. Baca kutipan, sumber dan konteks di tabel sebelum menafsirkan angka. Model tidak membedakan niat berbohong dari kesalahan, perubahan situasi atau salah transkripsi.':'Jalankan pemeriksaan referensi otomatis setelah transkrip dikoreksi.';
+  $('easyExport').disabled=!summary;
+}
+$('easyExport').onclick=()=>{
+  if(!easySummary)return;
+  const cols=Object.keys(easySummary),esc=x=>'"'+String(x??'').replaceAll('"','""')+'"';
+  const values=cols.map(c=>typeof easySummary[c]==='number'?easySummary[c].toFixed(c.endsWith('_pct')?1:0):easySummary[c]);
+  const url=URL.createObjectURL(new Blob([cols.join(',')+'\n'+values.map(esc).join(',')],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='easy_read_summary_v2_3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+renderEasySummary();
 function fillAutoTable(rows){
-  autoRows=rows;$('autoRows').replaceChildren();
+  autoRows=rows;$('autoRows').replaceChildren();if(!rows.length)renderEasySummary();
   const completed=rows.filter(r=>r.dist),flagged=completed.filter(r=>r.dist.contradiction>=.85);
   $('autoSummary').textContent=rows.length?completed.length+' pasangan selesai · '+flagged.length+' potensi perbedaan · '+(rows.length-completed.length)+' tanpa hasil':'Belum ada hasil.';
   for(const r of rows){
@@ -262,7 +321,7 @@ $('autoReview').onclick=async()=>{
     if(text.length>30000)throw Error('Maksimum 30.000 karakter; pilih bagian yang relevan.');
     if(files.length>3)throw Error('Maksimum 3 dokumen per review.');
     if(q&&!$('publicApprove').checked)throw Error('Konfirmasi kata kunci publik atau hapus kolom pencarian.');
-    autoRunning=true;b.disabled=true;$('review').disabled=true;$('asr').disabled=true;fillAutoTable([]);
+    autoRunning=true;b.disabled=true;$('review').disabled=true;$('asr').disabled=true;fillAutoTable([]);renderEasySummary(null,true);
     const evidence=[];
     for(const f of files){
       if(!current())return;
@@ -293,8 +352,8 @@ $('autoReview').onclick=async()=>{
       rows.push(r);
       if(current())fillAutoTable(rows);
     }
-    if(current())$('autoStatus').textContent='Selesai: '+result.processed+'/'+result.count+' kandidat kalimat. '+(result.count>result.processed?'Kandidat sisanya tidak diproses. ':'')+(warnings.length?'Catatan: '+warnings.join(' · '):'Tinjau kutipan dan sumber sebelum menafsirkan hasil.');
-  }catch(e){if(current()||!autoRunning)$('autoStatus').textContent='Belum dapat dijalankan: '+e.message}
+    if(current()){renderEasySummary(summarizeStatementChecks(rows,result.count,result.processed));$('autoStatus').textContent='Selesai: '+result.processed+'/'+result.count+' kandidat kalimat. '+(result.count>result.processed?'Kandidat sisanya tidak diproses. ':'')+(warnings.length?'Catatan: '+warnings.join(' · '):'Tinjau kutipan dan sumber sebelum menafsirkan hasil.');}
+  }catch(e){if(current()||!autoRunning){renderEasySummary();$('autoStatus').textContent='Belum dapat dijalankan: '+e.message}}
   finally{autoRunning=false;b.disabled=false;$('review').disabled=false;$('asr').disabled=false;}
 };
 $('autoExport').onclick=()=>{
@@ -303,8 +362,9 @@ $('autoExport').onclick=()=>{
   const esc=value=>'"'+String(value??'').replaceAll('"','""').replace(/^\s*[=+@-]/,"'$&")+'"';
   const lines=[header.join(',')];
   for(const r of autoRows){const e=r.evidence,d=r.dist;lines.push([r.claimId,r.claim,e?.sourceType||'none',e?.source,e?.locator,e?.url,e?.text,d?(100*d.contradiction).toFixed(2):'',d?(100*d.entailment).toFixed(2):'',d?(100*d.neutral).toFixed(2):'',r.status].map(esc).join(','))}
-  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='automatic_evidence_review_v2_2.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='automatic_evidence_review_v2_3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
 </script></body></html>
+
 
