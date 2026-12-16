@@ -1,18 +1,37 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multimodal Research Dashboard</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#17243a;font:14px system-ui,sans-serif}header{background:white;border-bottom:1px solid #dce3ed;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:19px}small,.muted{color:#52657b}main{max-width:1150px;margin:auto;padding:28px 18px}h1{font-size:30px;margin:0 0 8px}h2{font-size:17px;margin:0 0 14px}p{line-height:1.6;margin:8px 0 16px}.notice{border-left:3px solid #2868af;background:#eaf2fb;padding:12px 16px;margin:18px 0}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}button,select,input,textarea{font:inherit}button{background:#fff;border:1px solid #bccbdb;border-radius:6px;padding:10px 14px;cursor:pointer;color:#17243a}button.primary,button.active{background:#245d99;color:white;border-color:#245d99}button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.card{background:white;border:1px solid #dce3ed;border-radius:9px;padding:19px;margin-bottom:18px;min-width:0}video{width:100%;max-height:360px;aspect-ratio:16/9;object-fit:contain;background:#182637;border-radius:6px}.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.kpi{padding:14px;background:#f5f8fc;border:1px solid #e1e7ef;border-radius:6px}.kpi strong{display:block;font-size:26px;margin:5px 0}.bar{height:6px;background:#dce6f0;border-radius:6px;margin:5px 0 12px;overflow:hidden}.bar i{display:block;background:#3979b7;height:100%;width:0}.row{display:flex;justify-content:space-between;gap:10px}.table{overflow:auto;max-height:320px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#f5f8fc;position:sticky;top:0}textarea{width:100%;padding:10px;border:1px solid #c6d2df;border-radius:6px;min-height:85px;resize:vertical}label{display:block;margin:10px 0 6px}canvas{width:100%;height:160px}footer{padding:10px 0;color:#52657b}.hidden{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:24px}header{padding:14px 18px}}
-</style></head><body><header><b>Multimodal Lab <small> / V2.1</small></b><small>RESEARCH PROTOTYPE</small></header><main>
+.auto-evidence-table{max-height:480px}.auto-evidence-table table{white-space:normal;min-width:760px}.auto-evidence-table td{vertical-align:top;min-width:110px;overflow-wrap:anywhere}.auto-evidence-table td:nth-child(2),.auto-evidence-table td:nth-child(4){min-width:210px}.auto-evidence-table td:first-child{min-width:28px}.auto-evidence-table a{color:#245d99}</style></head><body><header><b>Multimodal Lab <small> / V2.2</small></b><small>RESEARCH PROTOTYPE</small></header><main>
 <h1>Dashboard analisis video & audio</h1><p class="muted">Phase 1 · Visual &nbsp; / &nbsp; Phase 2 · Multimodal &amp; statement review</p>
 <div class="tabs"><button id="p1">01 &nbsp; Visual</button><button id="p2" class="active">02 &nbsp; Multimodal</button></div>
 <div class="grid"><div><section class="card"><h2>01 / Input</h2><label><input type="checkbox" id="consent"> Saya memiliki izin untuk memproses rekaman ini.</label><video id="v" playsinline controls></video><div class="actions"><button id="live" class="primary">Mulai webcam</button><button id="stop">Stop</button><label style="margin:0"><input id="file" type="file" accept="video/*,audio/*"></label></div><p id="status" role="status">Siap. Pilih webcam atau video. Model diunduh saat pertama kali digunakan.</p><small>Video dianalisis saat diputar. Batas sesi 5 menit. Tidak ada upload rekaman ke server aplikasi.</small></section>
 <section class="card"><h2>03 / Timeline pengukuran</h2><canvas id="chart" width="700" height="180"></canvas><p class="muted">Biru: cakupan wajah tunggal · Oranye: jawOpen (koefisien visual)</p><div class="table"><table><thead><tr><th>Detik</th><th>Cakupan</th><th>Kedip*</th><th>Rahang*</th><th>Pitch Hz</th><th>Level dBFS</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button id="csv">Export CSV</button><button id="clear">Hapus sesi</button></div><small>*Rata-rata koefisien blendshape, bukan frekuensi kedipan atau skor emosi.</small></section></div>
 <div><section class="card"><h2>02 / Observasi saat ini</h2><div class="kpis"><div class="kpi"><small>Cakupan wajah</small><strong id="coverage">—</strong></div><div class="kpi"><small>Sampel valid</small><strong id="samples">—</strong></div><div class="kpi audio"><small>Pitch (estimasi)</small><strong id="pitch">—</strong></div><div class="kpi audio"><small>Level suara</small><strong id="rms">—</strong></div></div><div style="margin-top:18px" id="features"></div><small>Jendela ringkasan 8 detik (Phase 1) atau 12 detik (Phase 2). Nilai visual hanya ditampilkan jika cakupan ≥75%.</small></section>
-<section class="card audio"><h2>04 / Transkrip &amp; referensi</h2><p class="muted">Transkripsi lokal opsional dengan Whisper Tiny. Model lebih ringan daripada versi Python; hasil dapat salah. Browser harus dapat mendekode audio file atau klip rekaman webcam.</p><div class="actions"><select id="lang"><option value="indonesian">Indonesia</option><option value="english">English</option></select><button id="asr">Transkripsi sumber terakhir</button></div><label for="statement">Transkrip / pernyataan (koreksi sebelum review)</label><textarea id="statement" placeholder="Masukkan atau koreksi transkrip"></textarea><label for="reference">Fakta referensi yang sudah diverifikasi</label><textarea id="reference" placeholder="Masukkan satu fakta referensi"></textarea><label><input type="checkbox" id="verified"> Saya telah mengecek transkrip dan sumber referensi.</label><button id="review" class="primary">Bandingkan teks (NLI)</button><p id="reviewout" role="status">Belum diperiksa. NLI mengukur hubungan teks, bukan niat atau kebenaran.</p>
+<section class="card audio"><h2>04 / Transkrip &amp; referensi</h2><p class="muted">Transkripsi lokal opsional dengan Whisper Tiny. Model lebih ringan daripada versi Python; hasil dapat salah. Browser harus dapat mendekode audio file atau klip rekaman webcam.</p><div class="actions"><select id="lang"><option value="indonesian">Indonesia</option><option value="english">English</option></select><button id="asr">Transkripsi sumber terakhir</button></div><label for="statement">Transkrip / pernyataan (koreksi sebelum review)</label><textarea id="statement" placeholder="Masukkan atau koreksi transkrip"></textarea><p><a href="#autoSection" style="color:#245d99">Gunakan referensi otomatis V2.2</a></p><label for="reference">Fakta referensi manual (opsional; sudah diverifikasi)</label><textarea id="reference" placeholder="Masukkan satu fakta referensi"></textarea><label><input type="checkbox" id="verified"> Saya telah mengecek transkrip dan sumber referensi.</label><button id="review" class="primary">Bandingkan teks (NLI)</button><p id="reviewout" role="status">Belum diperiksa. NLI mengukur hubungan teks, bukan niat atau kebenaran.</p>
 <div class="kpis" style="margin-top:12px"><div class="kpi"><small>Skor NLI kontradiksi teks</small><strong id="nliContradiction">N/A</strong></div><div class="kpi"><small>Pasangan referensi ditandai</small><strong id="reviewRate">N/A</strong><small id="reviewCounts">0 pasangan dievaluasi</small></div></div>
 <div style="margin-top:14px"><div class="row"><span>Selaras (entailment)</span><span id="nliEntailment">—</span></div><div class="bar"><i id="entailBar"></i></div><div class="row"><span>Netral / tidak cukup bukti</span><span id="nliNeutral">—</span></div><div class="bar"><i id="neutralBar"></i></div></div>
 <small>Skor kelas NLI (softmax) belum terkalibrasi. Persentase pasangan ditandai dihitung dari pasangan teks–referensi unik yang berhasil dievaluasi; ambang kontradiksi 85%. Ini bukan probabilitas orang berbohong, dan 0% bukan bukti kejujuran.</small>
 <div class="actions"><button id="reviewCsv">Export review CSV</button><button id="resetReview">Hapus hasil review</button></div></section>
-<section class="card"><h2>05 / Validasi</h2><p>Belum ada model deteksi kebohongan yang tervalidasi. Tidak ada probabilitas kebohongan atau keputusan jujur/bohong.</p><small>Model web berbeda dari notebook Python. Pengujian independen diperlukan sebelum mengklaim performa apa pun.</small></section></div></div><footer>Data sesi bersifat sementara di browser. Model &amp; runtime diambil dari CDN/Hugging Face; ekspor CSV atas permintaan pengguna.</footer></main>
+<section class="card"><h2>06 / Validasi</h2><p>Belum ada model deteksi kebohongan yang tervalidasi. Tidak ada probabilitas kebohongan atau keputusan jujur/bohong.</p><small>Model web berbeda dari notebook Python. Pengujian independen diperlukan sebelum mengklaim performa apa pun.</small></section></div></div><section class="card audio" id="autoSection">
+<h2>05 / Pemeriksaan referensi otomatis</h2>
+<p class="muted">Gunakan transkrip yang sudah dikoreksi di bagian 04. Sistem memilih kandidat kalimat dan kutipan yang relevan, lalu membandingkan teks; referensi belum merupakan fakta terverifikasi.</p>
+<label><input type="checkbox" id="autoHistory" checked> Bandingkan dengan ucapan sebelumnya dalam transkrip ini</label>
+<label for="autoDocs">Dokumen pembanding (opsional, diproses lokal)</label>
+<input id="autoDocs" type="file" multiple accept=".pdf,.docx,.xlsx,.txt,.csv" style="max-width:100%">
+<small>Maks. 3 file, 10 MB/file; PDF bukan hasil scan. Pembacaan dokumen dibatasi 50 halaman PDF, 500 baris per sheet, 10 sheet.</small>
+<label for="publicQuery">Kata kunci fakta publik (opsional)</label>
+<div class="actions"><input id="publicQuery" maxlength="120" placeholder="Contoh: ibu kota Jepang" style="flex:1;min-width:100px;padding:9px;border:1px solid #c6d2df;border-radius:5px"><select id="publicLang" aria-label="Bahasa Wikipedia"><option value="id">Wikipedia ID</option><option value="en">Wikipedia EN</option></select></div>
+<button id="suggestPublic" type="button">Saran kata kunci dari kalimat pertama</button><small style="display:block">Edit saran dan hapus informasi pribadi sebelum mengizinkan pencarian.</small>
+<label><input type="checkbox" id="publicApprove"> Saya mengizinkan hanya kata kunci ini dikirim ke Wikipedia; tidak ada informasi pribadi.</label>
+<label><input type="checkbox" id="autoConfirm"> Saya sudah mengoreksi transkrip satu pembicara dan memiliki izin memproses dokumen.</label>
+<div class="actions"><button id="autoReview" class="primary">Jalankan pemeriksaan otomatis</button><button id="autoClear">Reset hasil &amp; sumber</button></div>
+<p id="autoStatus" role="status">Siap. Periksa transkrip dan pilih sumber.</p>
+<p id="autoSummary" class="muted">Belum ada hasil.</p>
+<div class="table auto-evidence-table"><table><thead><tr><th>#</th><th>Pernyataan</th><th>Sumber</th><th>Kutipan pembanding</th><th>Kontradiksi NLI</th><th>Status</th></tr></thead><tbody id="autoRows"></tbody></table></div>
+<div class="actions"><button id="autoExport" disabled>Unduh hasil review otomatis</button></div>
+<small>Max. 12 kandidat kalimat dan 1 kutipan per jenis sumber per kandidat. Kecocokan kata tidak memastikan relevansi faktual. Riwayat ucapan bukan bukti independen; Wikipedia hanya sumber awal. Skor NLI bukan probabilitas berbohong. Tidak untuk keputusan kredit, rekrutmen atau investigasi.</small>
+</section>
+<footer>Data sesi bersifat sementara di browser. Model &amp; runtime diambil dari CDN/Hugging Face; ekspor CSV atas permintaan pengguna.</footer></main>
 <script type="module">
 const $=id=>document.getElementById(id),v=$('v'),status=t=>$('status').textContent=t;
 let phase=2, detector=null, modelPromise=null, stream=null, ctx=null, analyser=null, videoSource=null, audioSource=null, muteGain=null, timer=null, records=[], win=[], attempts=0, valid=0, tick=0, sourceFile=null, recording=null, mediaRec=null, parts=[], objectURL=null, busy=false, startTime=0, lastT=-1, active=false, generation=0, transcriber=null, nli=null, nliTok=null;
@@ -67,13 +86,226 @@ $('reviewCsv').onclick=()=>{
   for(const r of reviewPairs.values())lines.push([r.reference,r.statement,(r.contradiction*100).toFixed(2),(r.entailment*100).toFixed(2),(r.neutral*100).toFixed(2),r.contradiction>=.85].map(esc).join(','));
   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='statement_review_v2_1.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
-function clearData(){resetReviews();records=[];win=[];attempts=valid=tick=0;$('rows').replaceChildren();show([],0,0);draw();sourceFile=null;recording=null;parts=[];$('statement').value='';$('reference').value='';$('verified').checked=false;$('reviewout').textContent='Belum diperiksa.';if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}v.removeAttribute('src');v.load();$('file').value=''}
+function clearData(){resetReviews();invalidateAuto(true);records=[];win=[];attempts=valid=tick=0;$('rows').replaceChildren();show([],0,0);draw();sourceFile=null;recording=null;parts=[];$('statement').value='';$('reference').value='';$('verified').checked=false;$('reviewout').textContent='Belum diperiksa.';if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}v.removeAttribute('src');v.load();$('file').value=''}
 $('stop').onclick=stop;$('clear').onclick=()=>{stop();clearData();status('Data sesi dihapus.')};
 async function begin(file){if(busy)return;busy=true;let my;try{permission();stop();clearData();my=generation;status('Memuat model visual…');await getDetector();if(my!==generation)return;if(file){sourceFile=file;objectURL=URL.createObjectURL(file);v.src=objectURL;v.muted=false;await setupAudio(false);await v.play()}else{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:phase===2});if(my!==generation){stream.getTracks().forEach(t=>t.stop());stream=null;return}v.srcObject=stream;v.muted=true;await v.play();await setupAudio(true);if(phase===2&&window.MediaRecorder){const rec=new MediaRecorder(new MediaStream(stream.getAudioTracks()));const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{if(generation===my+1)recording=new Blob(chunks,{type:rec.mimeType})};rec.start();mediaRec=rec}}if(my!==generation)return;startTime=performance.now();lastT=-1;active=true;timer=setInterval(sample,250);status('Analisis berjalan · '+(file?'file lokal':'webcam'));}catch(e){stop();status('Gagal: '+e.message)}finally{busy=false}}
 $('live').onclick=()=>begin(null);$('file').onchange=e=>{const f=e.target.files[0];if(f){if(f.size>100*1024*1024){status('Maksimum file 100 MB.');return}begin(f)}};v.onended=()=>{if(active)stop()};v.onseeking=()=>{if(active&&!stream){flush();lastT=-1}};
 $('csv').onclick=()=>{if(!records.length){status('Belum ada jendela lengkap. Stop untuk menyimpan jendela terakhir.');return}let cols=Object.keys(records[0]);const blob=new Blob([cols.join(',')+'\n'+records.map(r=>cols.map(c=>r[c]??'').join(',')).join('\n')],{type:'text/csv'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='multimodal_timeline.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 async function transformers(){const t=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/+esm');t.env.allowLocalModels=false;t.env.backends.onnx.wasm.numThreads=1;return t}
-$('asr').onclick=async()=>{const b=$('asr');const revision=reviewRevision,session=generation;try{permission();if(active)throw Error('Stop sesi terlebih dahulu.');const file=sourceFile||recording;if(!file)throw Error('Belum ada audio/rekaman.');b.disabled=true;$('reviewout').textContent='Memuat Whisper dan mendekode audio…';ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await file.arrayBuffer());const duration=Math.min(buf.duration,300);const offline=new OfflineAudioContext(1,Math.ceil(duration*16000),16000);const src=offline.createBufferSource();src.buffer=buf;src.connect(offline.destination);src.start();const signal=(await offline.startRendering()).getChannelData(0);if(!transcriber){const {pipeline}=await transformers();transcriber=await pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{dtype:'q8',device:'wasm'})}const out=await transcriber(signal,{language:$('lang').value,task:'transcribe',chunk_length_s:25,stride_length_s:4});if(revision!==reviewRevision||session!==generation||!$('consent').checked)return;reviewRevision++;renderReview();$('statement').value=out.text||'';$('verified').checked=false;$('reviewout').textContent='Transkrip otomatis tersedia. Periksa dan koreksi sebelum review.'}catch(e){$('reviewout').textContent='Transkripsi gagal: '+e.message+'. Gunakan transkrip manual atau file audio WAV/MP3.'}finally{b.disabled=false}};
+$('asr').onclick=async()=>{const b=$('asr');const revision=reviewRevision,session=generation;try{permission();if(active)throw Error('Stop sesi terlebih dahulu.');const file=sourceFile||recording;if(!file)throw Error('Belum ada audio/rekaman.');b.disabled=true;$('reviewout').textContent='Memuat Whisper dan mendekode audio…';ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await file.arrayBuffer());const duration=Math.min(buf.duration,300);const offline=new OfflineAudioContext(1,Math.ceil(duration*16000),16000);const src=offline.createBufferSource();src.buffer=buf;src.connect(offline.destination);src.start();const signal=(await offline.startRendering()).getChannelData(0);if(!transcriber){const {pipeline}=await transformers();transcriber=await pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{dtype:'q8',device:'wasm'})}const out=await transcriber(signal,{language:$('lang').value,task:'transcribe',chunk_length_s:25,stride_length_s:4});if(revision!==reviewRevision||session!==generation||!$('consent').checked)return;reviewRevision++;renderReview();invalidateAuto();$('statement').value=out.text||'';$('verified').checked=false;$('reviewout').textContent='Transkrip otomatis tersedia. Periksa dan koreksi sebelum review.'}catch(e){$('reviewout').textContent='Transkripsi gagal: '+e.message+'. Gunakan transkrip manual atau file audio WAV/MP3.'}finally{b.disabled=false}};
 $('review').onclick=async()=>{const b=$('review');const revision=reviewRevision,session=generation;try{permission();let ref=$('reference').value.trim(),stmt=$('statement').value.trim();if(!ref||!stmt||!$('verified').checked)throw Error('Isi kedua teks dan konfirmasi pemeriksaan manual.');if(ref.length>1500||stmt.length>1500)throw Error('Bandingkan satu pernyataan pendek (maks 1500 karakter).');b.disabled=true;$('reviewout').textContent='Memuat model NLI multibahasa…';if(!nli){const t=await transformers();const id='Xenova/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7';nliTok=await t.AutoTokenizer.from_pretrained(id);nli=await t.AutoModelForSequenceClassification.from_pretrained(id,{dtype:'q8',device:'wasm'})}const inputs=nliTok(ref,{text_pair:stmt});if(inputs.input_ids.dims.at(-1)>512)throw Error('Teks terlalu panjang untuk NLI.');const out=await nli(inputs),dist=scoresFromLogits(Array.from(out.logits.data),nli.config.id2label);if(revision!==reviewRevision||session!==generation||!$('consent').checked||!$('verified').checked)return;reviewPairs.set(JSON.stringify([ref,stmt]),{reference:ref,statement:stmt,...dist});renderReview(dist);$('reviewout').textContent=dist.contradiction>=.85?'Potensi kontradiksi teks. Periksa sumber dan konteks; bukan bukti kebohongan.':dist.entailment>=.85?'Pernyataan selaras dengan referensi. Bukan bukti kebenaran.':dist.neutral>=.85?'Referensi tidak menentukan pernyataan.':'Hubungan teks tidak cukup jelas; periksa manual.'}catch(e){$('reviewout').textContent='Review belum tersedia: '+e.message}finally{b.disabled=false}};
 window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});$('consent').onchange=()=>{if(!$('consent').checked){stop();clearData();status('Persetujuan dicabut; sesi dihapus.')}};draw();
+// V2.2 — candidate extraction and evidence retrieval
+const AUTO_MAX_CLAIMS=12,AUTO_MAX_CHUNKS=2000,AUTO_MAX_BYTES=10*1024*1024;
+const autoStopwords=new Set("yang dan di ke dari pada ini itu saya aku dia kami kita anda mereka dengan untuk adalah merupakan telah sudah akan pernah tidak bukan ada the a an of in is are was were to for and or i he she they it".split(" "));
+let autoRevision=0,autoRows=[],autoRunning=false;
+const splitClaims=text=>String(text||'').replace(/\r\n?/g,'\n').split(/\n+|(?<=[.!?])\s+/u).map(x=>x.trim()).filter(Boolean);
+function tokens(text){return new Set((String(text).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>t.length>1&&!/^\p{N}+$/u.test(t)&&!autoStopwords.has(t)))}
+function rankEvidence(claim,evidence){
+  const a=tokens(claim),rank=[];
+  for(const item of evidence){
+    const b=tokens(item.text),overlap=[...a].filter(t=>b.has(t)).length;
+    if(overlap<2||!a.size)continue;
+    const score=overlap/Math.sqrt(a.size*b.size);
+    if(score>=.15)rank.push({score,item});
+  }
+  return rank.sort((x,y)=>y.score-x.score);
+}
+function makeEvidence(text,sourceType,source,locator='',url=''){
+  return splitClaims(String(text||'').slice(0,100000)).filter(x=>x.length>=8&&x.length<=1500).slice(0,AUTO_MAX_CHUNKS).map(text=>({sourceType,source,locator,url,text}));
+}
+const libLoads=new Map();
+function loadLibrary(url,globalName){
+  if(window[globalName])return Promise.resolve(window[globalName]);
+  if(!libLoads.has(url))libLoads.set(url,new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src=url;script.async=true;
+    script.onload=()=>window[globalName]?resolve(window[globalName]):reject(Error('Library '+globalName+' tidak tersedia.'));
+    script.onerror=()=>reject(Error('Gagal memuat '+globalName));document.head.append(script);
+  }).catch(e=>{libLoads.delete(url);throw e;}));
+  return libLoads.get(url);
+}
+async function readEvidenceFile(file){
+  if(file.size>AUTO_MAX_BYTES)throw Error('Maksimum 10 MB per dokumen.');
+  let out=[],ext=file.name.split('.').at(-1).toLowerCase();
+  function add(text,loc){if(out.length<AUTO_MAX_CHUNKS)out.push(...makeEvidence(text,'document',file.name,loc).slice(0,AUTO_MAX_CHUNKS-out.length))}
+  if(ext==='txt'||ext==='csv'){
+    (await file.text()).slice(0,100000).split(/\r?\n/).forEach((line,i)=>add(line,'Baris '+(i+1)));
+  }else if(ext==='pdf'){
+    const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
+    const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
+    try{
+      for(let i=1;i<=Math.min(doc.numPages,50)&&out.length<AUTO_MAX_CHUNKS;i++){
+        const page=await doc.getPage(i);const t=await page.getTextContent();
+        add(t.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join(''),'Halaman '+i);
+      }
+    }finally{await doc.destroy()}
+  }else if(ext==='docx'){
+    const mammoth=await loadLibrary('https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js','mammoth');
+    const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+    result.value.slice(0,100000).split(/\n+/).forEach((line,i)=>add(line,'Potongan teks '+(i+1)));
+  }else if(ext==='xlsx'){
+    const XLSX=await loadLibrary('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','XLSX');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',sheetRows:500});
+    for(const name of wb.SheetNames.slice(0,10)){
+      const sheet=wb.Sheets[name];const range=sheet['!ref']?XLSX.utils.decode_range(sheet['!ref']):null;
+      if(!range)continue;
+      range.e.c=Math.min(range.e.c,range.s.c+29);range.e.r=Math.min(range.e.r,range.s.r+499);
+      const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:'',blankrows:true,range});
+      rows.forEach((row,i)=>add(row.map(String).join(' | '),name+', baris '+(range.s.r+i+1)));
+    }
+  }else throw Error('Format dokumen belum didukung.');
+  return out;
+}
+async function publicEvidence(query,language,approved){
+  if(!approved)throw Error('Konfirmasi pengiriman kata kunci publik diperlukan.');
+  const q=query.trim();
+  if(!q||q.length>120)throw Error('Kata kunci publik 1–120 karakter.');
+  if(!['id','en'].includes(language))throw Error('Bahasa tidak tersedia.');
+  const base='https://'+language+'.wikipedia.org';
+  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrnamespace:'0',gsrlimit:'4',prop:'extracts|info',exintro:'1',explaintext:'1',exlimit:'4',inprop:'url',format:'json',formatversion:'2',origin:'*'});
+  const response=await fetch(base+'/w/api.php?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+  if(!response.ok)throw Error('Wikipedia HTTP '+response.status);
+  const data=await response.json();if(data.error)throw Error('Wikipedia: '+String(data.error.code||'gagal'));
+  const out=[];
+  for(const p of data.query?.pages||[]){
+    if(!Number.isInteger(p.pageid))continue;
+    out.push(...makeEvidence(p.extract,'public',p.title||'Wikipedia','Ringkasan artikel (sumber kandidat)',base+'/wiki/?curid='+p.pageid));
+  }
+  return out.slice(0,AUTO_MAX_CHUNKS);
+}
+async function autoScores(reference,claim){
+  if(!nli){
+    const t=await transformers(),id='Xenova/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7';
+    nliTok=await t.AutoTokenizer.from_pretrained(id);
+    nli=await t.AutoModelForSequenceClassification.from_pretrained(id,{dtype:'q8',device:'wasm'});
+  }
+  const input=nliTok(reference,{text_pair:claim});
+  if(input.input_ids.dims.at(-1)>512)return null;
+  const result=await nli(input);return scoresFromLogits(Array.from(result.logits.data),nli.config.id2label);
+}
+const autoType={document:'Dokumen',public:'Wikipedia',manual:'Referensi manual',history:'Ucapan sebelumnya',none:'Tanpa sumber'};
+function planClaims(transcript,pool,historyEnabled){
+  const units=splitClaims(transcript),claims=units.slice(0,AUTO_MAX_CLAIMS),history=[],plan=[];
+  for(let i=0;i<claims.length;i++){
+    const claim=claims[i],candidates=[];
+    if(claim.length<=1500){
+      for(const type of ['document','public','manual']){
+        const ranked=rankEvidence(claim,pool.filter(x=>x.sourceType===type));
+        if(ranked.length)candidates.push(ranked[0]);
+      }
+      if(historyEnabled){
+        const ranked=rankEvidence(claim,history.slice(-5).filter(x=>x.text!==claim));
+        if(ranked.length)candidates.push(ranked[0]);
+      }
+      history.push({sourceType:'history',source:'Pernyataan '+(i+1),locator:'Ucapan sebelumnya, bukan fakta independen',url:'',text:claim});
+    }
+    if(!candidates.length)plan.push({claimId:i+1,claim,evidence:null});
+    else for(const c of candidates)plan.push({claimId:i+1,claim,evidence:c.item,relevance:c.score});
+  }
+  return {count:units.length,processed:claims.length,plan};
+}
+function fillAutoTable(rows){
+  autoRows=rows;$('autoRows').replaceChildren();
+  const completed=rows.filter(r=>r.dist),flagged=completed.filter(r=>r.dist.contradiction>=.85);
+  $('autoSummary').textContent=rows.length?completed.length+' pasangan selesai · '+flagged.length+' potensi perbedaan · '+(rows.length-completed.length)+' tanpa hasil':'Belum ada hasil.';
+  for(const r of rows){
+    const tr=document.createElement('tr'),e=r.evidence;
+    for(const text of [String(r.claimId),r.claim,autoType[e?.sourceType||'none']]){
+      const td=document.createElement('td');td.textContent=text;tr.append(td);
+    }
+    const td=document.createElement('td');
+    if(e){
+      const b=document.createElement('strong');b.textContent=e.source;td.append(b,document.createElement('br'));
+      const sm=document.createElement('small');sm.textContent=e.locator;td.append(sm,document.createElement('br'));
+      if(/^https:\/\/(id|en)\.wikipedia\.org\/wiki\/\?curid=\d+$/.test(e.url)){
+        const a=document.createElement('a');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Buka artikel';td.append(a,document.createElement('br'));
+      }
+      td.append(document.createTextNode(e.text));
+    }else td.textContent='Tidak ditemukan kutipan relevan.';
+    tr.append(td);
+    for(const text of [r.dist?pct(r.dist.contradiction):'N/A',r.status]){
+      const cell=document.createElement('td');cell.textContent=text;tr.append(cell);
+    }
+    $('autoRows').append(tr);
+  }
+  $('autoExport').disabled=!rows.length;
+}
+function invalidateAuto(clearInputs=false){
+  autoRevision++;fillAutoTable([]);$('autoStatus').textContent='Siap. Periksa transkrip dan pilih sumber.';
+  $('autoConfirm').checked=false;$('publicApprove').checked=false;
+  if(clearInputs){$('autoDocs').value='';$('publicQuery').value='';$('autoHistory').checked=true;}
+}
+for(const id of ['statement','reference','publicQuery','autoDocs','publicLang','autoHistory']){
+  $(id).addEventListener(id==='statement'||id==='reference'||id==='publicQuery'?'input':'change',()=>invalidateAuto());
+}
+$('autoConfirm').addEventListener('change',()=>{if(!$('autoConfirm').checked){autoRevision++;fillAutoTable([])}});
+$('publicApprove').addEventListener('change',()=>{if(!$('publicApprove').checked){autoRevision++;fillAutoTable([])}});
+$('suggestPublic').onclick=()=>{
+  const first=splitClaims($('statement').value)[0]||'';
+  if(!first){$('autoStatus').textContent='Masukkan transkrip terlebih dahulu.';return}
+  $('publicQuery').value=[...tokens(first)].slice(0,7).join(' ').slice(0,120);
+  invalidateAuto();$('autoStatus').textContent='Saran dibuat lokal. Periksa dan edit agar hanya berisi kata kunci publik.';
+};
+$('verified').addEventListener('change',()=>invalidateAuto());
+$('autoClear').onclick=()=>invalidateAuto(true);
+$('autoReview').onclick=async()=>{
+  if(autoRunning)return;
+  if($('asr').disabled||$('review').disabled){$('autoStatus').textContent='Tunggu proses transkripsi/review selesai.';return;}
+  const b=$('autoReview'),rev=autoRevision,g=generation;
+  let rows=[],warnings=[];
+  const current=()=>rev===autoRevision&&g===generation&&$('consent').checked&&$('autoConfirm').checked;
+  try{
+    permission();
+    if(active)throw Error('Stop sesi terlebih dahulu.');
+    const text=$('statement').value.trim(),q=$('publicQuery').value.trim(),files=[...$('autoDocs').files];
+    if(!text||!$('autoConfirm').checked)throw Error('Koreksi transkrip dan konfirmasi satu pembicara.');
+    if(text.length>30000)throw Error('Maksimum 30.000 karakter; pilih bagian yang relevan.');
+    if(files.length>3)throw Error('Maksimum 3 dokumen per review.');
+    if(q&&!$('publicApprove').checked)throw Error('Konfirmasi kata kunci publik atau hapus kolom pencarian.');
+    autoRunning=true;b.disabled=true;$('review').disabled=true;$('asr').disabled=true;fillAutoTable([]);
+    const evidence=[];
+    for(const f of files){
+      if(!current())return;
+      $('autoStatus').textContent='Membaca '+f.name+' secara lokal…';
+      try{const extracted=await readEvidenceFile(f);evidence.push(...extracted);if(!extracted.length)warnings.push(f.name+': tidak ada teks yang dapat dibaca (OCR tidak tersedia).');}
+      catch(e){warnings.push(f.name+': '+e.message)}
+    }
+    if(q&&current()){
+      $('autoStatus').textContent='Mencari referensi publik dari kata kunci…';
+      try{const refs=await publicEvidence(q,$('publicLang').value,true);evidence.push(...refs);if(!refs.length)warnings.push('Wikipedia: tidak ada potongan teks.');}
+      catch(e){warnings.push('Wikipedia: '+e.message)}
+    }
+    if(!current())return;
+    if($('reference').value.trim()&&$('verified').checked)evidence.push(...makeEvidence($('reference').value,'manual','Referensi pengguna','Dikonfirmasi pengguna'));
+    const result=planClaims(text,evidence.slice(0,AUTO_MAX_CHUNKS*3),$('autoHistory').checked);
+    let modelError=false;
+    for(const p of result.plan){
+      if(!current())return;
+      const r={claimId:p.claimId,claim:p.claim,evidence:p.evidence,dist:null,status:'Belum dapat diperiksa'};
+      if(p.evidence&&!modelError){
+        $('autoStatus').textContent='Meninjau pasangan '+(rows.length+1)+'/'+result.plan.length+'…';
+        try{
+          r.dist=await autoScores(p.evidence.text,p.claim);
+          if(r.dist)r.status=r.dist.contradiction>=.85?'Potensi perbedaan — cek konteks':r.dist.entailment>=.85?'Selaras secara tekstual':'Belum dapat dipastikan';
+          else r.status='Teks terlalu panjang untuk NLI';
+        }catch(e){modelError=true;r.status='Model NLI tidak tersedia';warnings.push('NLI: '+e.message);}
+      }else if(p.evidence)r.status='Model NLI tidak tersedia';
+      rows.push(r);
+      if(current())fillAutoTable(rows);
+    }
+    if(current())$('autoStatus').textContent='Selesai: '+result.processed+'/'+result.count+' kandidat kalimat. '+(result.count>result.processed?'Kandidat sisanya tidak diproses. ':'')+(warnings.length?'Catatan: '+warnings.join(' · '):'Tinjau kutipan dan sumber sebelum menafsirkan hasil.');
+  }catch(e){if(current()||!autoRunning)$('autoStatus').textContent='Belum dapat dijalankan: '+e.message}
+  finally{autoRunning=false;b.disabled=false;$('review').disabled=false;$('asr').disabled=false;}
+};
+$('autoExport').onclick=()=>{
+  if(!autoRows.length)return;
+  const header=['claim_id','statement','source_type','source','locator','url','reference_text','nli_contradiction_pct','nli_entailment_pct','nli_neutral_pct','status'];
+  const esc=value=>'"'+String(value??'').replaceAll('"','""').replace(/^\s*[=+@-]/,"'$&")+'"';
+  const lines=[header.join(',')];
+  for(const r of autoRows){const e=r.evidence,d=r.dist;lines.push([r.claimId,r.claim,e?.sourceType||'none',e?.source,e?.locator,e?.url,e?.text,d?(100*d.contradiction).toFixed(2):'',d?(100*d.entailment).toFixed(2):'',d?(100*d.neutral).toFixed(2):'',r.status].map(esc).join(','))}
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='automatic_evidence_review_v2_2.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
 </script></body></html>
+
