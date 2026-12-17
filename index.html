@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multimodal Research Dashboard</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#17243a;font:14px system-ui,sans-serif}header{background:white;border-bottom:1px solid #dce3ed;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:19px}small,.muted{color:#52657b}main{max-width:1150px;margin:auto;padding:28px 18px}h1{font-size:30px;margin:0 0 8px}h2{font-size:17px;margin:0 0 14px}p{line-height:1.6;margin:8px 0 16px}.notice{border-left:3px solid #2868af;background:#eaf2fb;padding:12px 16px;margin:18px 0}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}button,select,input,textarea{font:inherit}button{background:#fff;border:1px solid #bccbdb;border-radius:6px;padding:10px 14px;cursor:pointer;color:#17243a}button.primary,button.active{background:#245d99;color:white;border-color:#245d99}button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.card{background:white;border:1px solid #dce3ed;border-radius:9px;padding:19px;margin-bottom:18px;min-width:0}video{width:100%;max-height:360px;aspect-ratio:16/9;object-fit:contain;background:#182637;border-radius:6px}.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.kpi{padding:14px;background:#f5f8fc;border:1px solid #e1e7ef;border-radius:6px}.kpi strong{display:block;font-size:26px;margin:5px 0}.bar{height:6px;background:#dce6f0;border-radius:6px;margin:5px 0 12px;overflow:hidden}.bar i{display:block;background:#3979b7;height:100%;width:0}.row{display:flex;justify-content:space-between;gap:10px}.table{overflow:auto;max-height:320px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#f5f8fc;position:sticky;top:0}textarea{width:100%;padding:10px;border:1px solid #c6d2df;border-radius:6px;min-height:85px;resize:vertical}label{display:block;margin:10px 0 6px}canvas{width:100%;height:160px}footer{padding:10px 0;color:#52657b}.hidden{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:24px}header{padding:14px 18px}}
-.auto-evidence-table{max-height:480px}.auto-evidence-table table{white-space:normal;min-width:760px}.auto-evidence-table td{vertical-align:top;min-width:110px;overflow-wrap:anywhere}.auto-evidence-table td:nth-child(2),.auto-evidence-table td:nth-child(4){min-width:210px}.auto-evidence-table td:first-child{min-width:28px}.auto-evidence-table a{color:#245d99}.easy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.easy-grid .kpi{min-width:0}.easy-grid .na-value{color:#52657b}.easy-grid small{line-height:1.45;display:block}.easy-grid .kpi strong{font-size:27px}@media(max-width:760px){.easy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:370px){.easy-grid{grid-template-columns:1fr}}</style></head><body><header><b>Multimodal Lab <small> / V2.3</small></b><small>RESEARCH PROTOTYPE</small></header><main>
+.auto-evidence-table{max-height:480px}.auto-evidence-table table{white-space:normal;min-width:760px}.auto-evidence-table td{vertical-align:top;min-width:110px;overflow-wrap:anywhere}.auto-evidence-table td:nth-child(2),.auto-evidence-table td:nth-child(4){min-width:210px}.auto-evidence-table td:first-child{min-width:28px}.auto-evidence-table a{color:#245d99}.easy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.easy-grid .kpi{min-width:0}.easy-grid .na-value{color:#52657b}.easy-grid small{line-height:1.45;display:block}.easy-grid .kpi strong{font-size:27px}@media(max-width:760px){.easy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:370px){.easy-grid{grid-template-columns:1fr}}</style></head><body><header><b>Multimodal Lab <small> / V3.0 · Phase 3</small></b><small>RESEARCH PROTOTYPE</small></header><main>
 <h1>Tipu-tipu Detector (Lie Detector)</h1><p class="muted">Observasi gerak wajah dan suara, serta pemeriksaan konsistensi pernyataan. Tidak menentukan kejujuran seseorang.</p>
 <div class="tabs"><button id="p1">01 &nbsp; Visual</button><button id="p2" class="active">02 &nbsp; Multimodal</button></div>
 <section class="card" aria-labelledby="easyHeading">
@@ -19,13 +19,13 @@
 <div class="grid"><div><section class="card"><h2>01 / Input</h2><label><input type="checkbox" id="consent"> Saya memiliki izin untuk memproses rekaman ini.</label><video id="v" playsinline controls></video><div class="actions"><button id="live" class="primary">Mulai webcam</button><button id="stop">Stop</button><label style="margin:0"><input id="file" type="file" accept="video/*,audio/*"></label></div><p id="status" role="status">Siap. Pilih webcam atau video. Model diunduh saat pertama kali digunakan.</p><small>Video dianalisis saat diputar. Batas sesi 5 menit. Tidak ada upload rekaman ke server aplikasi.</small></section>
 <section class="card"><h2>03 / Timeline pengukuran</h2><canvas id="chart" width="700" height="180"></canvas><p class="muted">Biru: cakupan wajah tunggal · Oranye: jawOpen (koefisien visual)</p><div class="table"><table><thead><tr><th>Detik</th><th>Cakupan</th><th>Kedip*</th><th>Rahang*</th><th>Pitch Hz</th><th>Level dBFS</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button id="csv">Export CSV</button><button id="clear">Hapus sesi</button></div><small>*Rata-rata koefisien blendshape, bukan frekuensi kedipan atau skor emosi.</small></section></div>
 <div><section class="card"><h2>02 / Observasi saat ini</h2><div class="kpis"><div class="kpi"><small>Cakupan wajah</small><strong id="coverage">—</strong></div><div class="kpi"><small>Sampel valid</small><strong id="samples">—</strong></div><div class="kpi audio"><small>Pitch (estimasi)</small><strong id="pitch">—</strong></div><div class="kpi audio"><small>Level suara</small><strong id="rms">—</strong></div></div><div style="margin-top:18px" id="features"></div><small>berdasarkan mimik muka di video.</small></section>
-<section class="card audio"><h2>04 / Transkrip &amp; referensi</h2><p class="muted">Transkripsi pakai Whisper Tiny. jadi perlu dicek kalau ada kata yang tidak sesuai.</p><div class="actions"><select id="lang"><option value="indonesian">Indonesia</option><option value="english">English</option></select><button id="asr">Transkripsi sumber terakhir</button></div><label for="statement">Transkrip / pernyataan (koreksi sebelum review)</label><textarea id="statement" placeholder="Masukkan atau koreksi transkrip"></textarea><p><a href="#autoSection" style="color:#245d99">Gunakan referensi otomatis V2.3</a></p><label for="reference">Fakta referensi manual (opsional; sudah diverifikasi)</label><textarea id="reference" placeholder="Masukkan satu fakta referensi"></textarea><label><input type="checkbox" id="verified"> Saya telah mengecek transkrip dan sumber referensi.</label><button id="review" class="primary">Bandingkan teks (NLI)</button><p id="reviewout" role="status">Belum diperiksa. NLI mengukur hubungan teks, bukan niat atau kebenaran.</p>
+<section class="card audio"><h2>04 / Transkrip &amp; referensi</h2><p class="muted">Transkripsi pakai Whisper Tiny. jadi perlu dicek kalau ada kata yang tidak sesuai.</p><div class="actions"><select id="lang"><option value="indonesian">Indonesia</option><option value="english">English</option></select><button id="asr">Transkripsi sumber terakhir</button></div><label for="statement">Transkrip / pernyataan (koreksi sebelum review)</label><textarea id="statement" placeholder="Masukkan atau koreksi transkrip"></textarea><p><a href="#autoSection" style="color:#245d99">Gunakan referensi otomatis V3.0</a></p><label for="reference">Fakta referensi manual (opsional; sudah diverifikasi)</label><textarea id="reference" placeholder="Masukkan satu fakta referensi"></textarea><label><input type="checkbox" id="verified"> Saya telah mengecek transkrip dan sumber referensi.</label><button id="review" class="primary">Bandingkan teks (NLI)</button><p id="reviewout" role="status">Belum diperiksa. NLI mengukur hubungan teks, bukan niat atau kebenaran.</p>
 <div class="kpis" style="margin-top:12px"><div class="kpi"><small>Skor pertentangan dua teks (NLI)</small><strong id="nliContradiction">N/A</strong></div><div class="kpi"><small>Pasangan teks yang perlu dicek</small><strong id="reviewRate">N/A</strong><small id="reviewCounts">0 pasangan dievaluasi</small></div></div>
 <div style="margin-top:14px"><div class="row"><span>Selaras (entailment)</span><span id="nliEntailment">—</span></div><div class="bar"><i id="entailBar"></i></div><div class="row"><span>Netral / tidak cukup bukti</span><span id="nliNeutral">—</span></div><div class="bar"><i id="neutralBar"></i></div></div>
 <small>Skor kelas NLI (softmax) mengukur hubungan antar-teks, belum terkalibrasi sebagai probabilitas. Angka kontradiksi bukan probabilitas berbohong.</small>
 <div class="actions"><button id="reviewCsv">Export review CSV</button><button id="resetReview">Hapus hasil review</button></div></section>
 </div></div><section class="card audio" id="autoSection">
-<h2>05 / Pemeriksaan referensi otomatis</h2>
+<h2>05 / Pemeriksaan referensi otomatis</h2><label><input type="checkbox" id="semanticMode"> Semantic AI + lexical (E5 multibahasa)</label><small>Opsional; model tambahan diunduh ke browser. Disarankan laptop. Maksimal 32 kandidat kutipan per tipe sumber per kalimat; hasil ranking bukan bukti kebenaran. Jika model gagal, kembali ke lexical dan beri catatan.</small>
 <p class="muted">Gunakan transkrip yang sudah dikoreksi di bagian 04. Sistem memilih kandidat kalimat dan kutipan yang relevan, lalu membandingkan teks; referensi belum merupakan fakta terverifikasi.</p>
 <label><input type="checkbox" id="autoHistory" checked> Bandingkan dengan ucapan sebelumnya dalam transkrip ini</label>
 <label for="autoDocs">Dokumen pembanding (opsional, diproses lokal)</label>
@@ -37,12 +37,16 @@
 <label><input type="checkbox" id="publicApprove"> Saya mengizinkan hanya kata kunci ini dikirim ke Wikipedia; tidak ada informasi pribadi.</label>
 <label><input type="checkbox" id="autoConfirm"> Saya sudah mengoreksi transkrip satu pembicara dan memiliki izin memproses dokumen.</label>
 <div class="actions"><button id="autoReview" class="primary">Jalankan pemeriksaan otomatis</button><button id="autoClear">Reset hasil &amp; sumber</button></div>
-<p id="autoStatus" role="status">Siap. Periksa transkrip dan pilih sumber.</p>
+<p id="retrievalModeStatus" class="muted">Metode pencarian: lexical (mode ringan).</p><p id="autoStatus" role="status">Siap. Periksa transkrip dan pilih sumber.</p>
 <p id="autoSummary" class="muted">Belum ada hasil.</p>
 <div class="table auto-evidence-table"><table><thead><tr><th>#</th><th>Pernyataan</th><th>Sumber</th><th>Kutipan pembanding</th><th>Kontradiksi NLI</th><th>Status</th></tr></thead><tbody id="autoRows"></tbody></table></div>
 <div class="actions"><button id="autoExport" disabled>Unduh hasil review otomatis</button></div>
 <small>Max. 12 kandidat kalimat dan 1 kutipan per jenis sumber per kandidat. Kecocokan kata tidak memastikan relevansi faktual. Riwayat ucapan bukan bukti independen; Wikipedia hanya sumber awal. Skor NLI bukan probabilitas berbohong. Tidak untuk keputusan kredit, rekrutmen atau investigasi.</small>
 </section>
+<section class="card audio"><h2>06 / Konteks temporal multimodal</h2>
+<div class="kpis"><div class="kpi"><small>Jendela visual tersedia</small><strong id="temporalVisual">N/A</strong></div><div class="kpi"><small>Jendela sinyal audio tersedia</small><strong id="temporalAudio">N/A</strong></div><div class="kpi"><small>Kedua modalitas tersedia</small><strong id="temporalBoth">N/A</strong></div><div class="kpi"><small>Validasi NLI browser</small><strong style="font-size:17px">Belum diuji</strong></div></div>
+<p id="temporalLast" class="muted">Rekam atau putar video untuk melihat perubahan antarjendela.</p><div class="actions"><button id="temporalDownload" disabled>Unduh timeline kualitas</button></div>
+<small>Penggabungan ini mengukur ketersediaan sinyal, bukan kejujuran. Δ dihitung antarjendela berurutan; rekaman tanpa data memadai tetap N/A. Kalibrasi dan benchmark independen tersedia pada notebook Python Phase 3, bukan otomatis pada model web yang berbeda.</small></section>
 <footer>Data sesi bersifat sementara di browser. Model &amp; runtime diambil dari CDN/Hugging Face; ekspor CSV atas permintaan pengguna.</footer></main>
 <script type="module">
 const $=id=>document.getElementById(id),v=$('v'),status=t=>$('status').textContent=t;
@@ -61,7 +65,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const fmt=(x,d=2)=>Nu
 function sample(){if(!active||v.paused||v.readyState<2||v.currentTime===lastT)return;lastT=v.currentTime;let t=stream?(performance.now()-startTime)/1000:v.currentTime;if(t>=300){stop();status('Batas 5 menit tercapai.');return}attempts++;let data=null;try{if(v.videoWidth){const r=detector.detectForVideo(v,performance.now());if(r.faceLandmarks.length===1&&r.faceBlendshapes.length===1){const lm=r.faceLandmarks[0],xs=lm.map(x=>x.x),ys=lm.map(x=>x.y);if(Math.max(...xs)-Math.min(...xs)>=.15&&Math.max(...ys)-Math.min(...ys)>=.15){const m=Object.fromEntries(r.faceBlendshapes[0].categories.map(x=>[x.categoryName,x.score]));if(keys.every(k=>Number.isFinite(m[k]))){data=m;valid++}}}}}catch(e){stop();status('Visual gagal: '+e.message);return}
 let audio=getPitch();win.push({t,data,...audio});tick++;if(tick>=4*(phase===1?8:12)){flush();}else if(tick%4===0){show(win,attempts,valid)}}
 function show(w,a,b){let cov=a?b/a:null;let ds=w.filter(x=>x.data).map(x=>x.data);$('coverage').textContent=cov===null?'—':Math.round(cov*100)+'%';$('samples').textContent=b+'/'+a;$('pitch').textContent=fmt(avg(w.map(x=>x.p).filter(Number.isFinite)),0);$('rms').textContent=fmt(avg(w.map(x=>x.db).filter(Number.isFinite)),1);for(const k of Object.keys(names)){let x=cov>=.75?avg(ds.map(d=>d[k])):null;$('n_'+k).textContent=fmt(x);$('b_'+k).style.width=(x===null?0:x*100)+'%'}}
-function flush(){if(!win.length)return;show(win,attempts,valid);const coverage=valid/attempts,ds=win.filter(x=>x.data).map(x=>x.data);const row={start_s:win[0].t,end_s:win.at(-1).t,visual_coverage:coverage,valid_frames:valid,sampled_frames:attempts};for(const k of keys)row[k+'_mean']=coverage>=.75?avg(ds.map(x=>x[k])):null;row.pitch_hz=avg(win.map(x=>x.p).filter(Number.isFinite));row.rms_dbfs=avg(win.map(x=>x.db).filter(Number.isFinite));records.push(row);const tr=document.createElement('tr');for(const val of [fmt(row.end_s,1),fmt(coverage*100,0)+'%',fmt(row.eyeBlinkLeft_mean),fmt(row.jawOpen_mean),fmt(row.pitch_hz,0),fmt(row.rms_dbfs,1)]){const td=document.createElement('td');td.textContent=val;tr.append(td)}$('rows').append(tr);draw();win=[];attempts=valid=tick=0}
+function flush(){if(!win.length)return;show(win,attempts,valid);const coverage=valid/attempts,ds=win.filter(x=>x.data).map(x=>x.data);const row={start_s:win[0].t,end_s:win.at(-1).t,visual_coverage:coverage,valid_frames:valid,sampled_frames:attempts};for(const k of keys)row[k+'_mean']=coverage>=.75?avg(ds.map(x=>x[k])):null;row.pitch_hz=avg(win.map(x=>x.p).filter(Number.isFinite));row.rms_dbfs=avg(win.map(x=>x.db).filter(Number.isFinite));records.push(row);renderTemporal();const tr=document.createElement('tr');for(const val of [fmt(row.end_s,1),fmt(coverage*100,0)+'%',fmt(row.eyeBlinkLeft_mean),fmt(row.jawOpen_mean),fmt(row.pitch_hz,0),fmt(row.rms_dbfs,1)]){const td=document.createElement('td');td.textContent=val;tr.append(td)}$('rows').append(tr);draw();win=[];attempts=valid=tick=0}
 function draw(){const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.strokeStyle='#dce3ed';for(let i=0;i<=4;i++){let y=10+i*(h-25)/4;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(const [key,color] of [['visual_coverage','#3979b7'],['jawOpen_mean','#db8730']]){g.strokeStyle=color;g.lineWidth=2;g.beginPath();let started=false;records.forEach((r,i)=>{if(!Number.isFinite(r[key])){started=false;return}let x=10+i*(w-20)/Math.max(1,records.length-1),y=h-15-r[key]*(h-25);if(!started){g.moveTo(x,y);started=true}else g.lineTo(x,y);g.fillStyle=color;g.fillRect(x-2,y-2,4,4)});g.stroke()}}
 function stop(){generation++;active=false;clearInterval(timer);timer=null;flush();if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(audioSource){audioSource.disconnect();audioSource=null}if(analyser){analyser.disconnect();analyser=null}v.pause();v.srcObject=null;status('Sesi berhenti. Data dapat diekspor.')}
 function pct(x){return Number.isFinite(x)?(100*x).toFixed(1)+'%':'N/A'}
@@ -98,7 +102,7 @@ $('reviewCsv').onclick=()=>{
   for(const r of reviewPairs.values())lines.push([r.reference,r.statement,(r.contradiction*100).toFixed(2),(r.entailment*100).toFixed(2),(r.neutral*100).toFixed(2),r.contradiction>=.85].map(esc).join(','));
   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='statement_review_v2_1.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
-function clearData(){resetReviews();invalidateAuto(true);records=[];win=[];attempts=valid=tick=0;$('rows').replaceChildren();show([],0,0);draw();sourceFile=null;recording=null;parts=[];$('statement').value='';$('reference').value='';$('verified').checked=false;$('reviewout').textContent='Belum diperiksa.';if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}v.removeAttribute('src');v.load();$('file').value=''}
+function clearData(){resetReviews();invalidateAuto(true);records=[];renderTemporal();win=[];attempts=valid=tick=0;$('rows').replaceChildren();show([],0,0);draw();sourceFile=null;recording=null;parts=[];$('statement').value='';$('reference').value='';$('verified').checked=false;$('reviewout').textContent='Belum diperiksa.';if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}v.removeAttribute('src');v.load();$('file').value=''}
 $('stop').onclick=stop;$('clear').onclick=()=>{stop();clearData();status('Data sesi dihapus.')};
 async function begin(file){if(busy)return;busy=true;let my;try{permission();stop();clearData();my=generation;status('Memuat model visual…');await getDetector();if(my!==generation)return;if(file){sourceFile=file;objectURL=URL.createObjectURL(file);v.src=objectURL;v.muted=false;await setupAudio(false);await v.play()}else{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:phase===2});if(my!==generation){stream.getTracks().forEach(t=>t.stop());stream=null;return}v.srcObject=stream;v.muted=true;await v.play();await setupAudio(true);if(phase===2&&window.MediaRecorder){const rec=new MediaRecorder(new MediaStream(stream.getAudioTracks()));const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{if(generation===my+1)recording=new Blob(chunks,{type:rec.mimeType})};rec.start();mediaRec=rec}}if(my!==generation)return;startTime=performance.now();lastT=-1;active=true;timer=setInterval(sample,250);status('Analisis berjalan · '+(file?'file lokal':'webcam'));}catch(e){stop();status('Gagal: '+e.message)}finally{busy=false}}
 $('live').onclick=()=>begin(null);$('file').onchange=e=>{const f=e.target.files[0];if(f){if(f.size>100*1024*1024){status('Maksimum file 100 MB.');return}begin(f)}};v.onended=()=>{if(active)stop()};v.onseeking=()=>{if(active&&!stream){flush();lastT=-1}};
@@ -197,17 +201,18 @@ async function autoScores(reference,claim){
   const result=await nli(input);return scoresFromLogits(Array.from(result.logits.data),nli.config.id2label);
 }
 const autoType={document:'Dokumen',public:'Wikipedia',manual:'Referensi manual',history:'Ucapan sebelumnya',none:'Tanpa sumber'};
-function planClaims(transcript,pool,historyEnabled){
+async function planClaims(transcript,pool,historyEnabled,rank=async(a,b)=>rankEvidence(a,b),isCurrent=()=>true){
   const units=splitClaims(transcript),claims=units.slice(0,AUTO_MAX_CLAIMS),history=[],plan=[];
   for(let i=0;i<claims.length;i++){
+    if(!isCurrent())return null;
     const claim=claims[i],candidates=[];
     if(claim.length<=1500){
       for(const type of ['document','public','manual']){
-        const ranked=rankEvidence(claim,pool.filter(x=>x.sourceType===type));
+        const ranked=await rank(claim,pool.filter(x=>x.sourceType===type));if(!isCurrent())return null;
         if(ranked.length)candidates.push(ranked[0]);
       }
       if(historyEnabled){
-        const ranked=rankEvidence(claim,history.slice(-5).filter(x=>x.text!==claim));
+        const ranked=await rank(claim,history.slice(-5).filter(x=>x.text!==claim));if(!isCurrent())return null;
         if(ranked.length)candidates.push(ranked[0]);
       }
       history.push({sourceType:'history',source:'Pernyataan '+(i+1),locator:'Ucapan sebelumnya, bukan fakta independen',url:'',text:claim});
@@ -260,7 +265,7 @@ $('easyExport').onclick=()=>{
   const cols=Object.keys(easySummary),esc=x=>'"'+String(x??'').replaceAll('"','""')+'"';
   const values=cols.map(c=>typeof easySummary[c]==='number'?easySummary[c].toFixed(c.endsWith('_pct')?1:0):easySummary[c]);
   const url=URL.createObjectURL(new Blob([cols.join(',')+'\n'+values.map(esc).join(',')],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='easy_read_summary_v2_3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=document.createElement('a');a.href=url;a.download='easy_read_summary_v3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 renderEasySummary();
 function fillAutoTable(rows){
@@ -275,6 +280,7 @@ function fillAutoTable(rows){
     const td=document.createElement('td');
     if(e){
       const b=document.createElement('strong');b.textContent=e.source;td.append(b,document.createElement('br'));
+      if(e.retrievalMethod==='hybrid'){const m=document.createElement('small');m.textContent='Semantic cosine '+fmt(e.semanticCosine,3)+' (ranking saja)';td.append(m,document.createElement('br'));}
       const sm=document.createElement('small');sm.textContent=e.locator;td.append(sm,document.createElement('br'));
       if(/^https:\/\/(id|en)\.wikipedia\.org\/wiki\/\?curid=\d+$/.test(e.url)){
         const a=document.createElement('a');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Buka artikel';td.append(a,document.createElement('br'));
@@ -290,11 +296,11 @@ function fillAutoTable(rows){
   $('autoExport').disabled=!rows.length;
 }
 function invalidateAuto(clearInputs=false){
-  autoRevision++;fillAutoTable([]);$('autoStatus').textContent='Siap. Periksa transkrip dan pilih sumber.';
+  autoRevision++;fillAutoTable([]);$('retrievalModeStatus').textContent='Metode pencarian: '+($('semanticMode').checked?'semantic + lexical (belum dijalankan)':'lexical (mode ringan)');$('autoStatus').textContent='Siap. Periksa transkrip dan pilih sumber.';
   $('autoConfirm').checked=false;$('publicApprove').checked=false;
   if(clearInputs){$('autoDocs').value='';$('publicQuery').value='';$('autoHistory').checked=true;}
 }
-for(const id of ['statement','reference','publicQuery','autoDocs','publicLang','autoHistory']){
+for(const id of ['statement','reference','publicQuery','autoDocs','publicLang','autoHistory','semanticMode']){
   $(id).addEventListener(id==='statement'||id==='reference'||id==='publicQuery'?'input':'change',()=>invalidateAuto());
 }
 $('autoConfirm').addEventListener('change',()=>{if(!$('autoConfirm').checked){autoRevision++;fillAutoTable([])}});
@@ -336,7 +342,12 @@ $('autoReview').onclick=async()=>{
     }
     if(!current())return;
     if($('reference').value.trim()&&$('verified').checked)evidence.push(...makeEvidence($('reference').value,'manual','Referensi pengguna','Dikonfirmasi pengguna'));
-    const result=planClaims(text,evidence.slice(0,AUTO_MAX_CHUNKS*3),$('autoHistory').checked);
+    const hybrid=$('semanticMode').checked?hybridRanker():null;
+    $('autoStatus').textContent=hybrid?'Mencari kutipan semantik — unduh model saat pertama kali…':'Memilih kutipan secara lexical…';
+    const result=await planClaims(text,evidence.slice(0,AUTO_MAX_CHUNKS*3),$('autoHistory').checked,hybrid?hybrid.rank:undefined,current);
+    if(!result||!current())return;
+    $('retrievalModeStatus').textContent=hybrid?(hybrid.meta.fallback?'Semantic tidak tersedia untuk sebagian pencarian; fallback lexical.':'Metode: semantic + lexical (E5, shortlist)'):'Metode: lexical.';
+    if(hybrid?.meta.fallback)warnings.push('Semantic fallback: '+hybrid.meta.reason);
     let modelError=false;
     for(const p of result.plan){
       if(!current())return;
@@ -358,13 +369,100 @@ $('autoReview').onclick=async()=>{
 };
 $('autoExport').onclick=()=>{
   if(!autoRows.length)return;
-  const header=['claim_id','statement','source_type','source','locator','url','reference_text','nli_contradiction_pct','nli_entailment_pct','nli_neutral_pct','status'];
+  const header=['claim_id','statement','source_type','source','locator','url','reference_text','retrieval_method','semantic_cosine','nli_contradiction_pct','nli_entailment_pct','nli_neutral_pct','status'];
   const esc=value=>'"'+String(value??'').replaceAll('"','""').replace(/^\s*[=+@-]/,"'$&")+'"';
   const lines=[header.join(',')];
-  for(const r of autoRows){const e=r.evidence,d=r.dist;lines.push([r.claimId,r.claim,e?.sourceType||'none',e?.source,e?.locator,e?.url,e?.text,d?(100*d.contradiction).toFixed(2):'',d?(100*d.entailment).toFixed(2):'',d?(100*d.neutral).toFixed(2):'',r.status].map(esc).join(','))}
-  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='automatic_evidence_review_v2_3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  for(const r of autoRows){const e=r.evidence,d=r.dist;lines.push([r.claimId,r.claim,e?.sourceType||'none',e?.source,e?.locator,e?.url,e?.text,e?(e.retrievalMethod||'lexical'):'',e?.semanticCosine,d?(100*d.contradiction).toFixed(2):'',d?(100*d.entailment).toFixed(2):'',d?(100*d.neutral).toFixed(2):'',r.status].map(esc).join(','))}
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='automatic_evidence_review_v3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
+// V3.0: optional local semantic retrieval. No behavior-to-lie model.
+let phase3Extractor=null;
+async function phase3Encode(texts){
+  if(!phase3Extractor){
+    const t=await transformers();
+    phase3Extractor=await t.pipeline('feature-extraction','Xenova/multilingual-e5-small',{dtype:'q8',device:'wasm'});
+  }
+  const out=[];
+  for(let i=0;i<texts.length;i+=8){
+    const batch=texts.slice(i,i+8);
+    const tensor=await phase3Extractor(batch,{pooling:'mean',normalize:true});
+    if(tensor.dims.length!==2||tensor.dims[0]!==batch.length)throw Error('Bentuk embedding tidak sesuai');
+    const dim=tensor.dims[1],data=Array.from(tensor.data);
+    for(let j=0;j<batch.length;j++)out.push(data.slice(j*dim,(j+1)*dim));
+  }
+  return out;
+}
+function hybridRanker(encode=phase3Encode,limit=32){
+  const cache=new Map(),meta={mode:'hybrid semantic + lexical',fallback:false,reason:''};
+  const embed=async texts=>{
+    const missing=[...new Set(texts.filter(x=>!cache.has(x)))];
+    if(missing.length){
+      const v=await encode(missing);if(v.length!==missing.length)throw Error('Invalid embeddings');
+      v.forEach((vec,i)=>{
+        if(!vec.length||!vec.every(Number.isFinite))throw Error('Invalid embedding');
+        const norm=Math.hypot(...vec);if(norm<=1e-10)throw Error('Zero embedding');
+        cache.set(missing[i],vec.map(x=>x/norm));
+      });
+    }
+    return texts.map(x=>cache.get(x));
+  };
+  return {meta,rank:async(claim,evidence)=>{
+    const lexical=rankEvidence(claim,evidence);
+    if(!evidence.length||meta.fallback)return lexical;
+    try{
+      const top=lexical.slice(0,Math.floor(limit/2)).map(x=>x.item);
+      const used=new Set(top),rest=evidence.filter(x=>!used.has(x)),n=Math.min(limit-top.length,rest.length);
+      for(let i=0;i<n;i++)top.push(rest[n===1?0:Math.floor(i*(rest.length-1)/(n-1))]);
+      if(!top.length)return lexical;
+      const [q]=await embed(['query: '+claim]),vectors=await embed(top.map(e=>'passage: '+e.text));
+      const order=vectors.map((v,j)=>{
+        if(v.length!==q.length)throw Error('Dimensi embedding tidak sesuai.');
+        return {j,cos:v.reduce((acc,x,i)=>acc+x*q[i],0)};
+      }).sort((a,b)=>b.cos-a.cos);
+      const lp=new Map(lexical.map((r,i)=>[r.item,i])),result=[];
+      order.forEach((r,i)=>{
+        const item=top[r.j],p=lp.get(item);
+        if(p===undefined&&r.cos<.80)return;
+        result.push({score:1/(1+i)+(p===undefined?0:1/(1+p)),item:{...item,semanticCosine:r.cos,retrievalMethod:'hybrid'}});
+      });
+      return result.sort((a,b)=>b.score-a.score);
+    }catch(e){meta.fallback=true;meta.reason=String(e.message||e);cache.clear();return lexical}
+  }};
+}
+function temporalContext(rows){
+  const prevs=[];let prev=null;
+  for(const r of rows){
+    const visual=Number.isFinite(r.visual_coverage)&&r.visual_coverage>=.75;
+    // Browser doesn't measure clipping or timestamp-aligned ASR; only signal availability/level.
+    const audio=Number.isFinite(r.rms_dbfs)&&r.rms_dbfs>=-55;
+    const pitch=audio&&Number.isFinite(r.pitch_hz)?r.pitch_hz:null,jaw=visual&&Number.isFinite(r.jawOpen_mean)?r.jawOpen_mean:null;
+    const gap=prev&&Number.isFinite(r.start_s)&&Number.isFinite(prev.end_s)?r.start_s-prev.end_s:null;
+    const adjacent=gap!==null&&gap>=0&&gap<=1;
+    prevs.push({start_s:r.start_s,end_s:r.end_s,visual,audio,pitch_hz:pitch,jaw_coefficient:jaw,
+      pitch_change_hz:adjacent&&pitch!==null&&prev.pitch_hz!==null?pitch-prev.pitch_hz:null,
+      jaw_change:adjacent&&jaw!==null&&prev.jaw_coefficient!==null?jaw-prev.jaw_coefficient:null});
+    prev=prevs.at(-1);
+  }
+  return prevs;
+}
+function renderTemporal(){
+  const rows=temporalContext(records),n=rows.length;
+  $('temporalBoth').textContent=n?rows.filter(r=>r.visual&&r.audio).length+'/'+n:'N/A';
+  $('temporalVisual').textContent=n?rows.filter(r=>r.visual).length+'/'+n:'N/A';
+  $('temporalAudio').textContent=n?rows.filter(r=>r.audio).length+'/'+n:'N/A';
+  $('temporalLast').textContent=n?'Jendela terakhir: '+fmt(rows.at(-1).start_s,1)+'–'+fmt(rows.at(-1).end_s,1)+' dtk · Δ pitch '+fmt(rows.at(-1).pitch_change_hz,1)+' Hz · Δ rahang '+fmt(rows.at(-1).jaw_change,3):'Rekam atau putar video untuk melihat perubahan antarjendela.';
+  $('temporalDownload').disabled=!n;
+}
+$('temporalDownload').onclick=()=>{
+  const rows=temporalContext(records);if(!rows.length)return;
+  const cols=Object.keys(rows[0]),lines=[cols.join(','),...rows.map(r=>cols.map(k=>r[k]??'').join(','))];
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'})),a=document.createElement('a');
+  a.href=url;a.download='temporal_quality_v3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+renderTemporal();
+
 </script></body></html>
+
 
 
