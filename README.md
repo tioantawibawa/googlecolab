@@ -14,7 +14,7 @@ Mode YouTube butuh Chrome atau Edge di laptop/komputer, karena memakai berbagi t
 
 ## Detail analisa
 
-Saat video diputar tampil gerak wajah langsung (mata, alis, bibir, rahang), nada dan volume suara. Setelah selesai ada rincian per orang, grafik, tabel per 2 detik, dan unduhan CSV.
+Saat video diputar tampil gerak wajah langsung (mata, alis, bibir, rahang), nada dan volume suara. Setelah selesai ada rincian per orang, tren gerak wajah, nada (Hz) dan volume (dBFS) per detik, tabel per detik, dan unduhan CSV.
 
 ## Cara menebak
 

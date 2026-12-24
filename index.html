@@ -101,10 +101,17 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
   <h2 id="h3s"><span class="no">3</span>Lihat tebakannya</h2>
   <div id="result"><p class="muted">Hasil muncul di sini setelah video selesai.</p></div>
   <div id="timeline" class="hidden">
-    <h3>Grafik sepanjang video</h3>
-    <canvas id="chart" width="720" height="200" role="img" aria-label="Grafik senyum, kedipan, rahang terbuka dan gerak mata sepanjang video"></canvas>
+    <h3>Tren gerak wajah per detik</h3>
+    <canvas id="chartFace" width="720" height="220" role="img" aria-label="Tren senyum, kedipan, rahang, alis dan gerak mata per detik"></canvas>
     <div class="legend" id="legend"></div>
-    <details><summary>Lihat tabel per 2 detik</summary><div class="table"><table><thead id="winHead"></thead><tbody id="winRows"></tbody></table></div></details>
+    <h3>Analisa nada suara (Hz)</h3>
+    <p id="pitchText"></p>
+    <canvas id="chartPitch" width="720" height="180" role="img" aria-label="Tren nada suara per detik"></canvas>
+    <h3>Analisa volume suara (dBFS)</h3>
+    <p id="volumeText"></p>
+    <canvas id="chartVolume" width="720" height="180" role="img" aria-label="Tren volume suara per detik"></canvas>
+    <small>Hz: makin besar, suaranya makin tinggi. dBFS: angka minus, makin dekat 0 makin keras (−15 lebih keras daripada −35). Sumbu bawah = detik; "Org" = awal tiap orang.</small>
+    <details><summary>Lihat tabel per detik</summary><div class="table"><table><thead id="winHead"></thead><tbody id="winRows"></tbody></table></div></details>
     <p><button id="csv">Unduh data lengkap (CSV)</button></p>
   </div>
   <details><summary>Bagaimana cara menebaknya?</summary>
@@ -223,12 +230,13 @@ async function start(){
       $('stage').scrollIntoView({block:'start'});
       const track=stream.getVideoTracks()[0];
       if(!track.cropTo)throw Error('Yang dibagikan harus "Tab ini", bukan layar atau jendela.');
+      // Attach before cropping, or the picture sometimes never arrives.
+      // Not awaited: a tab capture sends no picture until something on screen changes.
+      v.srcObject=stream;v.muted=true;v.play().catch(()=>{});
       try{await track.cropTo(await CropTarget.fromElement($('stage')))}catch{throw Error('Yang dibagikan harus "Tab ini". Tekan Mulai lagi.')}
       track.onended=()=>{if(active)finish()};
       if(stream.getAudioTracks().length)listen(ctx.createMediaStreamSource(stream));
       player.seekTo(range.from,true);player.playVideo();
-      // Not awaited: a tab capture sends no picture until something on screen changes.
-      v.srcObject=stream;v.muted=true;v.play().catch(()=>{});
     }else if(source==='cam'){
       v.srcObject=stream;v.muted=true;await v.play();
       listen(ctx.createMediaStreamSource(stream));
@@ -337,7 +345,9 @@ function sample(){
   if(!face){showLive(null,sound);return}
   used++;
   if(!seg){seg={faces:[],voices:[],best:-1,thumb:''};segments.push(seg)}
-  Object.assign(record,face.values,{person:segments.length});
+  const last=seg.faces.at(-1);
+  // Change in eye direction since the previous frame, scaled up so it is visible on the chart.
+  Object.assign(record,face.values,{person:segments.length,move:last?Math.min(1,4*avg(face.look.map((x,i)=>Math.abs(x-last.look[i])))):null});
   seg.faces.push({...face.values,t,look:face.look,nose:face.nose});
   if(sound)seg.voices.push(sound);
   if(face.size>seg.best){seg.best=face.size;seg.thumb=snapshot()}
@@ -365,6 +375,8 @@ const SIGNALS=[
   {key:'variation',weight:.15,label:'nada suara naik-turun'},
   {key:'pause',weight:.15,label:'banyak jeda saat bicara'},
 ];
+const low=a=>{const x=a.filter(Number.isFinite);return x.length?Math.min(...x):null};
+const high=a=>{const x=a.filter(Number.isFinite);return x.length?Math.max(...x):null};
 function measure(s){
   const smile=avg(s.faces.map(f=>f.smile*(1+f.squint)));
   // A blink is counted each time the eyes go from open to closed.
@@ -376,6 +388,8 @@ function measure(s){
     ...Object.fromEntries(FACE.map(([key])=>[key,mean(s.faces,key)])),
     blinkRate:blinks*60/seconds,blinks,head,seconds,frames:s.faces.length,
     pitchHz:mean(s.voices,'pitch'),volume:mean(s.voices,'db'),
+    pitchMin:low(s.voices.map(x=>x.pitch)),pitchMax:high(s.voices.map(x=>x.pitch)),
+    volumeMax:high(s.voices.map(x=>x.db)),volumeSpread:sd(s.voices.map(x=>x.db).filter(Number.isFinite)),
   };
   const eyes=avg(s.faces.slice(1).map((f,i)=>avg(f.look.map((x,j)=>Math.abs(x-s.faces[i].look[j])))));
   const pitches=s.voices.map(x=>x.pitch).filter(Number.isFinite),spread=sd(pitches);
@@ -409,7 +423,11 @@ const DETAIL=[
   ...FACE.map(([key,label])=>[key,label,2]),
   ['head','Gerak kepala',3],
   ['pitchHz','Nada suara rata-rata (Hz)',0],
+  ['pitchMin','Nada terendah (Hz)',0],
+  ['pitchMax','Nada tertinggi (Hz)',0],
   ['volume','Volume rata-rata (dBFS)',0],
+  ['volumeMax','Volume paling keras (dBFS)',0],
+  ['volumeSpread','Volume naik-turun (dB)',1],
 ];
 function table(head,rows){
   const wrap=el('div','table'),t=el('table'),top=el('tr'),body=el('tbody');
@@ -434,51 +452,75 @@ function details(person,people){
   return box;
 }
 
-const LINES=[['smile','Senyum','#245d99'],['blink','Kedip','#a2312b'],['jaw','Rahang','#db8730'],['eyesMove','Gerak mata','#1f7a4d']];
-let windows=[];
-function timeline(){
+const LINES=[['smile','Senyum','#245d99'],['blink','Kedip','#a2312b'],['jaw','Rahang','#db8730'],['browUp','Alis naik','#7a4fb5'],['move','Gerak mata','#1f7a4d']];
+function timeline(people){
   $('timeline').classList.toggle('hidden',!records.length);
   if(!records.length)return;
   const start=records[0].t,groups=new Map();
-  for(const r of records){const k=Math.floor((r.t-start)/2);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
-  windows=[...groups].map(([k,list])=>{
-    const row={from:start+k*2,to:list.at(-1).t,people:[...new Set(list.map(r=>r.person).filter(Boolean))].join(', '),coverage:100*list.filter(r=>r.person).length/list.length};
-    for(const [key] of FACE)row[key]=mean(list,key);
-    row.pitch=mean(list,'pitch');row.db=mean(list,'db');return row;
+  for(const r of records){const k=Math.max(0,Math.floor(r.t-start));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+  const count=Math.max(...groups.keys())+1;
+  const seconds=Array.from({length:count},(_,k)=>{
+    const list=groups.get(k)||[];
+    const row={t:start+k,people:[...new Set(list.map(r=>r.person).filter(Boolean))],coverage:list.length?100*list.filter(r=>r.person).length/list.length:null};
+    for(const key of [...FACE.map(f=>f[0]),'move','pitch','db'])row[key]=mean(list,key);
+    return row;
   });
-  const head=el('tr');for(const h of ['Detik','Orang ke','Wajah',...FACE.map(f=>f[1]),'Nada Hz','Volume dBFS'])head.append(el('th','',h));
+  const starts=[];let last=null;
+  for(const r of records)if(r.person&&r.person!==last){last=r.person;starts.push({k:r.t-start,person:r.person})}
+  chart('chartFace',LINES.map(([key,,color])=>({color,values:seconds.map(x=>x[key])})),start,starts,0,1,1);
+  voiceChart('chartPitch','pitch','#245d99',seconds,start,starts,0);
+  voiceChart('chartVolume','db','#db8730',seconds,start,starts,0);
+  voiceText(people);
+  const head=el('tr');for(const h of ['Detik','Orang ke','Wajah',...FACE.map(f=>f[1]),'Gerak mata','Nada Hz','Volume dBFS'])head.append(el('th','',h));
   $('winHead').replaceChildren(head);
-  $('winRows').replaceChildren(...windows.map(w=>{
+  $('winRows').replaceChildren(...seconds.map(x=>{
     const tr=el('tr');
-    for(const text of [fmt(w.from,0)+'–'+fmt(w.to,0),w.people||'—',fmt(w.coverage,0)+'%',...FACE.map(f=>fmt(w[f[0]])),fmt(w.pitch,0),fmt(w.db,0)])tr.append(el('td','',text));
+    for(const text of [fmt(x.t,0),x.people.join(', ')||'—',Number.isFinite(x.coverage)?fmt(x.coverage,0)+'%':'—',...FACE.map(f=>fmt(x[f[0]])),fmt(x.move),fmt(x.pitch,0),fmt(x.db,0)])tr.append(el('td','',text));
     return tr;
   }));
-  draw();
 }
-function draw(){
-  const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);
-  g.strokeStyle='#e1e8f0';for(let i=0;i<=4;i++){const y=10+i*(h-30)/4;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
-  // Eye movement is the change between two frames, scaled up so it is visible.
-  let before=null;const moves=records.map(r=>{const look=r.person?segments[r.person-1].faces.find(f=>f.t===r.t)?.look:null;const d=look&&before?Math.min(1,4*avg(look.map((x,i)=>Math.abs(x-before[i])))):null;before=look;return d});
-  const start=records[0].t,span=Math.max(.001,records.at(-1).t-start),x=t=>8+(t-start)/span*(w-16);
-  for(const [key,,color] of LINES){
-    g.strokeStyle=color;g.lineWidth=2;g.beginPath();let on=false;
-    records.forEach((r,i)=>{const val=key==='eyesMove'?moves[i]:r[key];if(!Number.isFinite(val)){on=false;return}const y=h-20-val*(h-30);if(on)g.lineTo(x(r.t),y);else g.moveTo(x(r.t),y);on=true});
+function voiceChart(id,key,color,seconds,start,starts,digits){
+  const values=seconds.map(x=>x[key]),have=values.filter(Number.isFinite);
+  let min=have.length?Math.floor(Math.min(...have)/10)*10:0,max=have.length?Math.ceil(Math.max(...have)/10)*10:1;
+  if(max<=min)max=min+10;
+  chart(id,[{color,values}],start,starts,min,max,digits,have.length?'':'Tidak ada suara yang terbaca');
+}
+// One point per second; a gap means nothing was measured in that second.
+function chart(id,series,start,starts,min,max,digits,empty){
+  const c=$(id),g=c.getContext('2d'),w=c.width,h=c.height,left=38,bottom=34,top=10;
+  g.clearRect(0,0,w,h);g.font='12px system-ui';g.lineWidth=1;
+  const n=series[0].values.length,x=k=>left+(n<2?0:k/(n-1))*(w-left-12),y=v=>h-bottom-(v-min)/(max-min)*(h-bottom-top);
+  for(let i=0;i<=4;i++){const v=min+(max-min)*i/4;g.strokeStyle='#e1e8f0';g.beginPath();g.moveTo(left,y(v));g.lineTo(w,y(v));g.stroke();g.fillStyle='#55677d';g.fillText(v.toFixed(max-min<=1?2:digits),2,y(v)+4)}
+  const step=Math.max(1,Math.ceil(n/15));
+  for(let k=0;k<n;k+=step)g.fillText(String(Math.round(start+k)),x(k)-4,h-18);
+  for(const s of starts){const at=x(Math.min(n-1,s.k));g.strokeStyle='#b9c8da';g.beginPath();g.moveTo(at,top);g.lineTo(at,h-bottom);g.stroke();g.fillText('Org '+s.person,at+2,h-4)}
+  for(const {color,values} of series){
+    g.strokeStyle=g.fillStyle=color;g.lineWidth=2;g.beginPath();let on=false;
+    values.forEach((v,k)=>{if(!Number.isFinite(v)){on=false;return}if(on)g.lineTo(x(k),y(v));else g.moveTo(x(k),y(v));on=true});
     g.stroke();
+    values.forEach((v,k)=>{if(Number.isFinite(v))g.fillRect(x(k)-2,y(v)-2,4,4)});
   }
-  g.fillStyle='#55677d';g.font='12px system-ui';let last=null;
-  for(const r of records)if(r.person&&r.person!==last){last=r.person;g.fillRect(x(r.t),h-18,1,6);g.fillText('Org '+r.person,x(r.t)+2,h-4)}
+  if(empty){g.fillStyle='#55677d';g.font='15px system-ui';g.fillText(empty,left+20,h/2-10)}
+}
+function voiceText(people){
+  const pick=(key,best)=>{const have=people.filter(p=>Number.isFinite(p.values[key]));return have.length?have.reduce((a,p)=>best(p.values[key],a.values[key])?p:a):null};
+  const more=(a,b)=>a>b,less=(a,b)=>a<b;
+  const who=(p,key,unit,digits=0)=>'orang ke-'+p.number+' ('+fmt(p.values[key],digits)+' '+unit+')';
+  const hi=pick('pitchHz',more),lo=pick('pitchHz',less),wavy=pick('variation',more);
+  $('pitchText').textContent=!hi?'Nada tidak terbaca. Pastikan suara ikut dibagikan atau videonya bersuara.':people.length<2?'Nada rata-rata '+fmt(hi.values.pitchHz,0)+' Hz, antara '+fmt(hi.values.pitchMin,0)+' dan '+fmt(hi.values.pitchMax,0)+' Hz.':'Suara paling tinggi: '+who(hi,'pitchHz','Hz')+'. Paling rendah: '+who(lo,'pitchHz','Hz')+'.'+(wavy?' Nada paling naik-turun: orang ke-'+wavy.number+'.':'');
+  const loud=pick('volume',more),soft=pick('volume',less),shaky=pick('volumeSpread',more);
+  $('volumeText').textContent=!loud?'Volume tidak terbaca. Pastikan suara ikut dibagikan atau videonya bersuara.':people.length<2?'Volume rata-rata '+fmt(loud.values.volume,0)+' dBFS, paling keras '+fmt(loud.values.volumeMax,0)+' dBFS.':'Paling keras: '+who(loud,'volume','dBFS')+'. Paling pelan: '+who(soft,'volume','dBFS')+'.'+(shaky?' Volume paling naik-turun: orang ke-'+shaky.number+'.':'');
 }
 for(const [,label,color] of LINES){const item=document.createElement('span'),dot=document.createElement('i');dot.style.background=color;item.append(dot,label);$('legend').append(item)}
 $('csv').onclick=()=>{
-  const cols=['t','person',...FACE.map(f=>f[0]),'pitch','db'];
+  const cols=['t','person',...FACE.map(f=>f[0]),'move','pitch','db'];
   const text=[cols.join(','),...records.map(r=>cols.map(c=>Number.isFinite(r[c])?+r[c].toFixed(4):'').join(','))].join('\n');
   const url=URL.createObjectURL(new Blob([text],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='tipu_tipu_detail.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function render(people){
-  const box=$('result');box.replaceChildren();timeline();
+  const box=$('result');box.replaceChildren();timeline(people);
   if(!people.length){
     box.append(el('p','status err','Wajah tidak terbaca cukup lama. Pastikan wajahnya jelas, lalu ulangi.'));
     status('Selesai, tapi belum bisa menebak.','err');return;
