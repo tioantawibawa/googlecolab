@@ -12,6 +12,10 @@ Permainan tebak siapa yang berbohong dari raut wajah dan suara. Satu file `index
 
 Mode YouTube butuh Chrome atau Edge di laptop/komputer, karena memakai berbagi tab (browser tidak bisa membaca isi video YouTube secara langsung).
 
+## Detail analisa
+
+Saat video diputar tampil gerak wajah langsung (mata, alis, bibir, rahang), nada dan volume suara. Setelah selesai ada rincian per orang, grafik, tabel per 2 detik, dan unduhan CSV.
+
 ## Cara menebak
 
 Video dipotong setiap gambarnya berganti mendadak. Skor tiap bagian: senyum sampai ke mata (50%), gerak mata (20%), variasi nada suara (15%), jeda bicara (15%). Bobot ini pilihan sederhana, belum diuji sebagai pendeteksi kebohongan.
