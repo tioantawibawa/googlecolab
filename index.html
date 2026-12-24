@@ -70,6 +70,7 @@ details>:last-child{margin-bottom:14px}
 .src{border-top:1px dashed var(--line);padding-top:4px;margin-top:10px}
 .inline{display:flex;gap:8px;flex-wrap:wrap}.inline>input{flex:1 1 200px;min-width:0}
 footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
+.threshold{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 4px}
 .hidden{display:none!important}
 @media(max-width:860px){.grid2{grid-template-columns:1fr}.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){
@@ -85,7 +86,7 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
 @media(max-width:360px){.kpis,.kpis.four{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
 </style></head><body>
-<header class="top"><div class="top-in"><div class="brand">Tipu-tipu Detector<small>V3.1</small></div><span class="badge">Prototipe riset</span></div></header>
+<header class="top"><div class="top-in"><div class="brand">Tipu-tipu Detector<small>V3.2</small></div><span class="badge">Prototipe riset</span></div></header>
 <main>
 <h1>Tipu-tipu Detector</h1>
 <p class="muted">Mengukur gerak wajah dan suara dari video, lalu mengecek apakah sebuah pernyataan cocok dengan sumber pembanding. Semua diproses di browser Anda.</p>
@@ -111,6 +112,7 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
   </div>
   <label for="file" style="margin-top:4px">Atau pilih file video/audio (maks. 100 MB)</label>
   <input id="file" type="file" accept="video/*,audio/*">
+  <p class="status err hidden" id="faceNote" role="status"></p>
   <p class="hint" id="startHint">Centang izin di atas dulu untuk mulai.</p>
   <p id="status" class="status" role="status">Siap. Centang izin, lalu mulai webcam atau pilih file.</p>
   <small>Rekaman tidak diunggah ke server. Model AI diunduh saat pertama dipakai (bisa butuh beberapa detik). Satu sesi maksimal 5 menit.</small>
@@ -143,8 +145,8 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
 
 <section class="card audio" id="step3" aria-labelledby="h3s">
   <div class="card-h"><span class="step-no">Langkah 3</span><h2 id="h3s">Transkrip</h2></div>
-  <p class="muted">Stop rekaman dulu, lalu ubah suara jadi teks. Hasilnya dari Whisper Tiny, jadi periksa dan perbaiki kata yang salah.</p>
-  <div class="actions"><select id="lang" aria-label="Bahasa ucapan"><option value="indonesian">Bahasa Indonesia</option><option value="english">English</option></select><button id="asr" class="primary">Buat transkrip</button></div>
+  <p class="muted">Stop rekaman dulu, lalu ubah suara jadi teks. Pilih Tiny untuk cepat atau Base untuk lebih akurat (unduhan lebih besar). Tetap periksa dan perbaiki kata yang salah.</p>
+  <div class="actions"><select id="lang" aria-label="Bahasa ucapan"><option value="indonesian">Bahasa Indonesia</option><option value="english">English</option></select><select id="asrModel" aria-label="Model transkrip"><option value="tiny">Whisper Tiny (cepat)</option><option value="base">Whisper Base (lebih akurat)</option></select><button id="asr" class="primary">Buat transkrip</button></div>
   <p class="hint" id="asrHint"></p>
   <p id="asrout" class="status" role="status">Belum ada transkrip. Anda juga bisa mengetik atau menempel teks sendiri.</p>
   <label for="statement">Transkrip / pernyataan yang mau dicek</label>
@@ -154,6 +156,9 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
 <section class="card audio" id="step4" aria-labelledby="h4s">
   <div class="card-h"><span class="step-no">Langkah 4</span><h2 id="h4s">Cek pernyataan</h2></div>
   <p class="muted">Pilih salah satu cara. Keduanya memakai teks di Langkah 3.</p>
+  <div class="threshold"><label for="flagThreshold" style="margin:0">Tandai "perlu dicek ulang" jika skor bertentangan ≥</label>
+    <select id="flagThreshold"><option value="15">15%</option><option value="25" selected>25% (bawaan)</option><option value="35">35%</option><option value="50">50%</option><option value="70">70%</option><option value="85">85% (ketat)</option></select></div>
+  <small style="display:block;margin-bottom:4px">Ambang rendah menandai lebih banyak pernyataan, termasuk yang sebenarnya benar. Ambang tinggi lebih jarang salah tandai, tapi bisa melewatkan yang keliru.</small>
 
   <div class="sub">
     <h3>A. Cek cepat dengan satu fakta</h3>
@@ -197,7 +202,7 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
     <p id="retrievalModeStatus" class="muted" style="margin:4px 0">Metode pencarian: lexical (mode ringan).</p>
     <p id="autoStatus" class="status" role="status">Siap. Periksa transkrip dan pilih sumber.</p>
     <p id="autoSummary" class="muted">Belum ada hasil.</p>
-    <div class="table auto-evidence-table"><table><thead><tr><th>#</th><th>Pernyataan</th><th>Sumber</th><th>Kutipan pembanding</th><th>Bertentangan</th><th>Status</th></tr></thead><tbody id="autoRows"></tbody></table></div>
+    <div class="table auto-evidence-table"><table><thead><tr><th>#</th><th>Pernyataan</th><th>Sumber</th><th>Kutipan pembanding</th><th>Skor bertentangan</th><th>Status</th></tr></thead><tbody id="autoRows"></tbody></table></div>
     <div class="actions"><button id="autoExport" disabled>Unduh hasil (CSV)</button></div>
   </div>
 </section>
@@ -213,7 +218,7 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
   </div>
   <div class="actions"><button id="easyExport" disabled>Unduh ringkasan (CSV)</button></div>
   <details><summary>Cara membaca angka ini</summary>
-    <p><b>Perlu dicek ulang</b> = jumlah pernyataan yang punya minimal satu kutipan dengan skor bertentangan ≥85%, dibagi pernyataan yang berhasil dibandingkan.</p>
+    <p><b>Perlu dicek ulang</b> = jumlah pernyataan yang punya minimal satu kutipan dengan skor bertentangan ≥<span class="flagTText">25%</span>, dibagi pernyataan yang berhasil dibandingkan.</p>
     <p>Sumber bisa keliru dan 0% bukan bukti kejujuran. Model tidak bisa membedakan bohong dari salah ingat, situasi yang berubah atau salah transkrip. Skor NLI mengukur hubungan dua teks dan belum terkalibrasi sebagai probabilitas.</p>
   </details>
   <details><summary>Detail teknis: kualitas sinyal per jendela</summary>
@@ -230,7 +235,8 @@ footer{padding:10px 0 30px;color:var(--muted);font-size:13px}
 const $=id=>document.getElementById(id),v=$('v');
 const say=(id,t,kind='')=>{const el=$(id);el.textContent=t;el.classList.remove('busy','err','ok');if(kind)el.classList.add(kind)};
 const status=(t,kind='')=>say('status',t,kind);
-let asrBusy=false,reviewBusy=false,dataEpoch=0;
+let asrBusy=false,reviewBusy=false,dataEpoch=0,flagT=.25,faceOK=true,lastDist=null,lastAutoMeta=null;
+const asrModels={tiny:'onnx-community/whisper-tiny',base:'onnx-community/whisper-base'},transcribers={};
 let phase=2, detector=null, modelPromise=null, stream=null, ctx=null, analyser=null, videoSource=null, audioSource=null, muteGain=null, timer=null, records=[], win=[], attempts=0, valid=0, tick=0, sourceFile=null, recording=null, mediaRec=null, parts=[], objectURL=null, busy=false, startTime=0, lastT=-1, active=false, generation=0, transcriber=null, nli=null, nliTok=null;
 let reviewPairs=new Map(), reviewRevision=0;
 const keys=['eyeBlinkLeft','eyeBlinkRight','eyeWideLeft','eyeWideRight','browDownLeft','browDownRight','browInnerUp','jawOpen','mouthPressLeft','mouthPressRight','mouthSmileLeft','mouthSmileRight','mouthPucker','cheekSquintLeft','cheekSquintRight','eyeLookInLeft','eyeLookInRight','eyeLookOutLeft','eyeLookOutRight','eyeLookUpLeft','eyeLookUpRight','eyeLookDownLeft','eyeLookDownRight'];
@@ -244,11 +250,12 @@ async function getDetector(){if(detector)return detector;if(!modelPromise)modelP
 function routeVideoToSpeakers(){if(videoSource&&ctx){videoSource.disconnect();videoSource.connect(ctx.destination)}}
 async function setupAudio(live){if(phase!==2){routeVideoToSpeakers();return}ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();analyser=ctx.createAnalyser();analyser.fftSize=2048;if(live){audioSource=ctx.createMediaStreamSource(stream);audioSource.connect(analyser)}else{videoSource=videoSource||ctx.createMediaElementSource(v);videoSource.disconnect();videoSource.connect(analyser);analyser.connect(ctx.destination)}}
 function getPitch(){if(!analyser)return {};const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);let pow=0;for(const x of a)pow+=x*x;const rms=Math.sqrt(pow/a.length),db=20*Math.log10(Math.max(rms,1e-8));if(rms<.008)return {db,p:null};const sr=ctx.sampleRate;let mean=a.reduce((x,y)=>x+y,0)/a.length;let lo=Math.floor(sr/400),hi=Math.min(Math.floor(sr/65),a.length/2),scores=[];for(let lag=lo;lag<=hi;lag++){let xy=0,xx=0,yy=0;for(let i=0;i<a.length-lag;i++){let x=a[i]-mean,y=a[i+lag]-mean;xy+=x*y;xx+=x*x;yy+=y*y}scores.push(xy/Math.sqrt(Math.max(xx*yy,1e-12)))}let best=Math.max(...scores),idx=scores.findIndex((s,i)=>i>0&&i<scores.length-1&&s>=Math.max(.60,best*.90)&&s>=scores[i-1]&&s>=scores[i+1]);return {db,p:idx<0?null:sr/(lo+idx)}}
+function faceNote(t){const el=$('faceNote');el.textContent=t;el.classList.toggle('hidden',!t)}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
-function sample(){if(!active||v.paused||v.readyState<2||v.currentTime===lastT)return;lastT=v.currentTime;let t=stream?(performance.now()-startTime)/1000:v.currentTime;if(t>=300){stop();status('Batas 5 menit tercapai, sesi dihentikan otomatis.','ok');return}attempts++;let data=null;try{if(v.videoWidth){const r=detector.detectForVideo(v,performance.now());if(r.faceLandmarks.length===1&&r.faceBlendshapes.length===1){const lm=r.faceLandmarks[0],xs=lm.map(x=>x.x),ys=lm.map(x=>x.y);if(Math.max(...xs)-Math.min(...xs)>=.15&&Math.max(...ys)-Math.min(...ys)>=.15){const m=Object.fromEntries(r.faceBlendshapes[0].categories.map(x=>[x.categoryName,x.score]));if(keys.every(k=>Number.isFinite(m[k]))){data=m;valid++}}}}}catch(e){stop();status('Analisis wajah gagal: '+e.message,'err');return}
+function sample(){if(!active||v.paused||v.readyState<2||v.currentTime===lastT)return;lastT=v.currentTime;let t=stream?(performance.now()-startTime)/1000:v.currentTime;if(t>=300){stop();status('Batas 5 menit tercapai, sesi dihentikan otomatis.','ok');return}let data=null;try{if(detector&&v.videoWidth){attempts++;const r=detector.detectForVideo(v,performance.now());if(r.faceLandmarks.length===1&&r.faceBlendshapes.length===1){const lm=r.faceLandmarks[0],xs=lm.map(x=>x.x),ys=lm.map(x=>x.y);if(Math.max(...xs)-Math.min(...xs)>=.15&&Math.max(...ys)-Math.min(...ys)>=.15){const m=Object.fromEntries(r.faceBlendshapes[0].categories.map(x=>[x.categoryName,x.score]));if(keys.every(k=>Number.isFinite(m[k]))){data=m;valid++}}}}}catch(e){if(phase===1){stop();status('Analisis wajah gagal: '+e.message,'err');return}detector=null;faceOK=false;faceNote('Analisis wajah berhenti karena error ('+e.message+'). Suara tetap direkam.')}
 let audio=getPitch();win.push({t,data,...audio});tick++;if(tick>=4*(phase===1?8:12)){flush();}else if(tick%4===0){show(win,attempts,valid)}}
-function show(w,a,b){let cov=a?b/a:null;let ds=w.filter(x=>x.data).map(x=>x.data);$('coverage').textContent=cov===null?'—':Math.round(cov*100)+'%';$('samples').textContent=b+'/'+a;$('pitch').textContent=fmt(avg(w.map(x=>x.p).filter(Number.isFinite)),0);$('rms').textContent=fmt(avg(w.map(x=>x.db).filter(Number.isFinite)),1);for(const k of Object.keys(names)){let x=cov>=.75?avg(ds.map(d=>d[k])):null;$('n_'+k).textContent=fmt(x);$('b_'+k).style.width=(x===null?0:x*100)+'%'}}
-function flush(){if(!win.length)return;show(win,attempts,valid);const coverage=valid/attempts,ds=win.filter(x=>x.data).map(x=>x.data);const row={start_s:win[0].t,end_s:win.at(-1).t,visual_coverage:coverage,valid_frames:valid,sampled_frames:attempts};for(const k of keys)row[k+'_mean']=coverage>=.75?avg(ds.map(x=>x[k])):null;row.pitch_hz=avg(win.map(x=>x.p).filter(Number.isFinite));row.rms_dbfs=avg(win.map(x=>x.db).filter(Number.isFinite));records.push(row);renderTemporal();const tr=document.createElement('tr');for(const val of [fmt(row.end_s,1),fmt(coverage*100,0)+'%',fmt(row.eyeBlinkLeft_mean),fmt(row.jawOpen_mean),fmt(row.pitch_hz,0),fmt(row.rms_dbfs,1)]){const td=document.createElement('td');td.textContent=val;tr.append(td)}$('rows').append(tr);draw();win=[];attempts=valid=tick=0}
+function show(w,a,b){let cov=a?b/a:null;let ds=w.filter(x=>x.data).map(x=>x.data);$('coverage').textContent=cov===null?'—':Math.round(cov*100)+'%';$('samples').textContent=a?b+'/'+a:'—';$('pitch').textContent=fmt(avg(w.map(x=>x.p).filter(Number.isFinite)),0);$('rms').textContent=fmt(avg(w.map(x=>x.db).filter(Number.isFinite)),1);for(const k of Object.keys(names)){let x=cov>=.75?avg(ds.map(d=>d[k])):null;$('n_'+k).textContent=fmt(x);$('b_'+k).style.width=(x===null?0:x*100)+'%'}}
+function flush(){if(!win.length)return;show(win,attempts,valid);const coverage=attempts?valid/attempts:null,ds=win.filter(x=>x.data).map(x=>x.data);const row={start_s:win[0].t,end_s:win.at(-1).t,visual_coverage:coverage,valid_frames:valid,sampled_frames:attempts};for(const k of keys)row[k+'_mean']=coverage>=.75?avg(ds.map(x=>x[k])):null;row.pitch_hz=avg(win.map(x=>x.p).filter(Number.isFinite));row.rms_dbfs=avg(win.map(x=>x.db).filter(Number.isFinite));records.push(row);renderTemporal();const tr=document.createElement('tr');for(const val of [fmt(row.end_s,1),Number.isFinite(coverage)?fmt(coverage*100,0)+'%':'—',fmt(row.eyeBlinkLeft_mean),fmt(row.jawOpen_mean),fmt(row.pitch_hz,0),fmt(row.rms_dbfs,1)]){const td=document.createElement('td');td.textContent=val;tr.append(td)}$('rows').append(tr);draw();win=[];attempts=valid=tick=0}
 function draw(){const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.strokeStyle='#dce3ed';for(let i=0;i<=4;i++){let y=10+i*(h-25)/4;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(const [key,color] of [['visual_coverage','#3979b7'],['jawOpen_mean','#db8730']]){g.strokeStyle=color;g.lineWidth=2;g.beginPath();let started=false;records.forEach((r,i)=>{if(!Number.isFinite(r[key])){started=false;return}let x=10+i*(w-20)/Math.max(1,records.length-1),y=h-15-r[key]*(h-25);if(!started){g.moveTo(x,y);started=true}else g.lineTo(x,y);g.fillStyle=color;g.fillRect(x-2,y-2,4,4)});g.stroke()}}
 function stop(){generation++;active=false;clearInterval(timer);timer=null;flush();if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(audioSource){audioSource.disconnect();audioSource=null}routeVideoToSpeakers();if(analyser){analyser.disconnect();analyser=null}v.pause();v.srcObject=null;status(records.length?(phase===2?'Sesi berhenti. Lanjut ke Langkah 3 untuk membuat transkrip, atau unduh datanya.':'Sesi berhenti. Data bisa diunduh di bawah grafik.'):'Sesi berhenti.',records.length?'ok':'');gates()}
 function pct(x){return Number.isFinite(x)?(100*x).toFixed(1)+'%':'N/A'}
@@ -260,10 +267,10 @@ function scoresFromLogits(logits,labels){
   return dist;
 }
 function summarizePairs(pairs){
-  const a=[...pairs],flagged=a.filter(x=>x.contradiction>=.85).length,supported=a.filter(x=>x.entailment>=.85).length;
+  const a=[...pairs],flagged=a.filter(x=>x.contradiction>=flagT).length,supported=a.filter(x=>x.entailment>=.85).length;
   return {total:a.length,flagged,supported,unclear:a.length-flagged-supported,rate:a.length?flagged/a.length:null};
 }
-function renderReview(dist=null){
+function renderReview(dist=null){lastDist=dist;
   $('nliContradiction').textContent=pct(dist?.contradiction);
   $('nliEntailment').textContent=pct(dist?.entailment);
   $('nliNeutral').textContent=pct(dist?.neutral);
@@ -273,26 +280,26 @@ function renderReview(dist=null){
   $('reviewRate').textContent=pct(a.rate);
   $('reviewCounts').textContent=a.total? a.flagged+'/'+a.total+' ditandai · '+a.supported+' selaras · '+a.unclear+' belum jelas':'0 pasangan dievaluasi';
 }
-function resetReviews(){reviewRevision++;reviewPairs.clear();renderReview();$('verified').checked=false;say('reviewout','Belum diperiksa.')}
+function resetReviews(){reviewRevision++;reviewPairs.clear();renderReview(null);$('verified').checked=false;say('reviewout','Belum diperiksa.')}
 $('resetReview').onclick=resetReviews;
 for(const id of ['reference','statement'])$(id).addEventListener('input',()=>{reviewRevision++;$('verified').checked=false;renderReview();say('reviewout','Teks berubah. Centang konfirmasi lagi, lalu bandingkan ulang.');gates()});
 $('verified').addEventListener('change',()=>{if(!$('verified').checked){reviewRevision++;renderReview();}});
 $('reviewCsv').onclick=()=>{
   if(!reviewPairs.size){say('reviewout','Belum ada hasil untuk diunduh.','err');return}
   const esc=x=>'"'+String(x??'').replaceAll('"','""').replace(/^[=+@-]/,"'$&")+'"';
-  const cols=['reference','statement','nli_contradiction_pct','nli_entailment_pct','nli_neutral_pct','flag_review'];
+  const cols=['reference','statement','nli_contradiction_pct','nli_entailment_pct','nli_neutral_pct','flag_review','flag_threshold_pct'];
   const lines=[cols.join(',')];
-  for(const r of reviewPairs.values())lines.push([r.reference,r.statement,(r.contradiction*100).toFixed(2),(r.entailment*100).toFixed(2),(r.neutral*100).toFixed(2),r.contradiction>=.85].map(esc).join(','));
+  for(const r of reviewPairs.values())lines.push([r.reference,r.statement,(r.contradiction*100).toFixed(2),(r.entailment*100).toFixed(2),(r.neutral*100).toFixed(2),r.contradiction>=flagT,Math.round(flagT*100)].map(esc).join(','));
   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='statement_review_v2_1.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 function clearData(){dataEpoch++;resetReviews();invalidateAuto(true);records=[];renderTemporal();win=[];attempts=valid=tick=0;$('rows').replaceChildren();show([],0,0);draw();sourceFile=null;recording=null;parts=[];$('statement').value='';$('reference').value='';$('verified').checked=false;say('reviewout','Belum diperiksa.');if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}v.removeAttribute('src');v.load();$('file').value='';say('asrout','Belum ada transkrip. Anda juga bisa mengetik atau menempel teks sendiri.');gates()}
 $('stop').onclick=stop;$('clear').onclick=()=>{stop();clearData();status('Data sesi dihapus.','ok')};
-async function begin(file){if(busy)return;busy=true;let my;try{permission();stop();clearData();my=generation;const epoch=dataEpoch;status('Memuat model wajah… (pertama kali bisa beberapa detik)','busy');await getDetector();if(my!==generation)return;if(file){sourceFile=file;objectURL=URL.createObjectURL(file);v.src=objectURL;v.muted=false;await setupAudio(false);await v.play()}else{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:phase===2});if(my!==generation){stream.getTracks().forEach(t=>t.stop());stream=null;return}v.srcObject=stream;v.muted=true;await v.play();await setupAudio(true);if(phase===2&&window.MediaRecorder){const rec=new MediaRecorder(new MediaStream(stream.getAudioTracks()));const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{if(generation===my+1&&epoch===dataEpoch){recording=new Blob(chunks,{type:rec.mimeType});gates()}};rec.start();mediaRec=rec}}if(my!==generation)return;startTime=performance.now();lastT=-1;active=true;timer=setInterval(sample,250);status('Sedang menganalisis '+(file?'file':'webcam')+'… Tekan Stop jika sudah selesai.','busy');gates()}catch(e){stop();status('Gagal mulai: '+e.message,'err')}finally{busy=false;gates()}}
+async function begin(file){if(busy)return;busy=true;let my;try{permission();stop();clearData();my=generation;const epoch=dataEpoch;status('Memuat model wajah… (pertama kali bisa beberapa detik)','busy');try{await getDetector();faceOK=true;faceNote('')}catch(err){detector=null;faceOK=false;if(phase===1)throw Error('analisis wajah tidak bisa dimuat di browser ini ('+err.message+'). Coba Chrome/Edge terbaru dengan akselerasi grafis (WebGL) aktif.');faceNote('Analisis wajah tidak tersedia di browser ini (butuh WebGL). Suara, transkrip dan cek pernyataan tetap bisa dipakai.')}if(my!==generation)return;if(file){sourceFile=file;objectURL=URL.createObjectURL(file);v.src=objectURL;v.muted=false;await setupAudio(false);await v.play()}else{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:phase===2});if(my!==generation){stream.getTracks().forEach(t=>t.stop());stream=null;return}v.srcObject=stream;v.muted=true;await v.play();await setupAudio(true);if(phase===2&&window.MediaRecorder){const rec=new MediaRecorder(new MediaStream(stream.getAudioTracks()));const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{if(generation===my+1&&epoch===dataEpoch){recording=new Blob(chunks,{type:rec.mimeType});gates()}};rec.start();mediaRec=rec}}if(my!==generation)return;startTime=performance.now();lastT=-1;active=true;timer=setInterval(sample,250);status('Sedang menganalisis '+(file?'file':'webcam')+(faceOK?'':' (tanpa analisis wajah)')+'… Tekan Stop jika sudah selesai.','busy');gates()}catch(e){stop();status('Gagal mulai: '+e.message,'err')}finally{busy=false;gates()}}
 $('live').onclick=()=>begin(null);$('file').onchange=e=>{const f=e.target.files[0];if(f){if(f.size>100*1024*1024){status('File terlalu besar. Maksimum 100 MB.','err');e.target.value='';return}begin(f)}};v.onended=()=>{if(active)stop()};v.onseeking=()=>{if(active&&!stream){flush();lastT=-1}};
 $('csv').onclick=()=>{if(!records.length){status('Belum ada data. Rekam dulu, lalu tekan Stop.','err');return}let cols=Object.keys(records[0]);const blob=new Blob([cols.join(',')+'\n'+records.map(r=>cols.map(c=>r[c]??'').join(',')).join('\n')],{type:'text/csv'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='multimodal_timeline.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 async function transformers(){const t=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/+esm');t.env.allowLocalModels=false;t.env.backends.onnx.wasm.numThreads=1;return t}
-$('asr').onclick=async()=>{if(asrBusy)return;const revision=reviewRevision,session=generation;let cut=false;try{permission();if(active)throw Error('Tekan Stop dulu.');const file=sourceFile||recording;if(!file)throw Error('Belum ada rekaman. Rekam lewat webcam atau pilih file dulu.');asrBusy=true;gates();say('asrout','Memuat model Whisper dan membaca audio… (pertama kali bisa lebih dari 30 detik)','busy');ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await file.arrayBuffer());const duration=Math.min(buf.duration,300);cut=buf.duration>300;const offline=new OfflineAudioContext(1,Math.ceil(duration*16000),16000);const src=offline.createBufferSource();src.buffer=buf;src.connect(offline.destination);src.start();const signal=(await offline.startRendering()).getChannelData(0);if(!transcriber){const {pipeline}=await transformers();transcriber=await pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{dtype:'q8',device:'wasm'})}const out=await transcriber(signal,{language:$('lang').value,task:'transcribe',chunk_length_s:25,stride_length_s:4});if(revision!==reviewRevision||session!==generation||!$('consent').checked)return;reviewRevision++;renderReview();invalidateAuto();$('statement').value=(out.text||'').trim();$('verified').checked=false;say('asrout',$('statement').value?'Transkrip siap'+(cut?' (hanya 5 menit pertama)':'')+'. Periksa dan perbaiki di bawah, lalu lanjut ke Langkah 4.':'Tidak ada ucapan yang terdengar. Ketik transkrip secara manual.',$('statement').value?'ok':'err')}catch(e){say('asrout','Transkrip gagal: '+e.message+' Anda bisa mengetik transkrip sendiri, atau coba file audio WAV/MP3.','err')}finally{asrBusy=false;gates()}};
-$('review').onclick=async()=>{if(reviewBusy)return;const revision=reviewRevision,session=generation;try{permission();let ref=$('reference').value.trim(),stmt=$('statement').value.trim();if(!ref||!stmt||!$('verified').checked)throw Error('Isi transkrip (Langkah 3) dan fakta pembanding, lalu centang konfirmasi.');if(ref.length>1500||stmt.length>1500)throw Error('Bandingkan satu pernyataan pendek (maks 1500 karakter).');reviewBusy=true;gates();say('reviewout','Memuat model pembanding teks… (pertama kali bisa lebih dari 30 detik)','busy');if(!nli){const t=await transformers();const id='Xenova/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7';nliTok=await t.AutoTokenizer.from_pretrained(id);nli=await t.AutoModelForSequenceClassification.from_pretrained(id,{dtype:'q8',device:'wasm'})}const inputs=nliTok(ref,{text_pair:stmt});if(inputs.input_ids.dims.at(-1)>512)throw Error('Teks terlalu panjang untuk NLI.');const out=await nli(inputs),dist=scoresFromLogits(Array.from(out.logits.data),nli.config.id2label);if(revision!==reviewRevision||session!==generation||!$('consent').checked||!$('verified').checked)return;reviewPairs.set(JSON.stringify([ref,stmt]),{reference:ref,statement:stmt,...dist});renderReview(dist);dist.contradiction>=.85?say('reviewout','Teks tampak bertentangan dengan fakta pembanding. Cek sumber dan konteksnya; ini bukan bukti kebohongan.','err'):dist.entailment>=.85?say('reviewout','Teks selaras dengan fakta pembanding. Ini bukan bukti kebenaran.','ok'):dist.neutral>=.85?say('reviewout','Fakta pembanding tidak membahas hal yang sama, jadi tidak bisa disimpulkan.'):say('reviewout','Hubungan kedua teks belum jelas. Periksa secara manual.')}catch(e){say('reviewout','Belum bisa dibandingkan: '+e.message,'err')}finally{reviewBusy=false;gates()}};
+$('asr').onclick=async()=>{if(asrBusy)return;const revision=reviewRevision,session=generation;let cut=false;try{permission();if(active)throw Error('Tekan Stop dulu.');const file=sourceFile||recording;if(!file)throw Error('Belum ada rekaman. Rekam lewat webcam atau pilih file dulu.');asrBusy=true;gates();say('asrout','Memuat model Whisper dan membaca audio… (pertama kali bisa lebih dari 30 detik)','busy');ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await file.arrayBuffer());const duration=Math.min(buf.duration,300);cut=buf.duration>300;const offline=new OfflineAudioContext(1,Math.ceil(duration*16000),16000);const src=offline.createBufferSource();src.buffer=buf;src.connect(offline.destination);src.start();const signal=(await offline.startRendering()).getChannelData(0);const mk=$('asrModel').value in asrModels?$('asrModel').value:'tiny';if(!transcribers[mk]){say('asrout','Memuat Whisper '+(mk==='base'?'Base (±80 MB)':'Tiny (±40 MB)')+'… pertama kali bisa lebih dari 30 detik.','busy');const {pipeline}=await transformers();transcribers[mk]=await pipeline('automatic-speech-recognition',asrModels[mk],{dtype:'q8',device:'wasm'})}transcriber=transcribers[mk];say('asrout','Mengubah suara jadi teks dengan Whisper '+(mk==='base'?'Base':'Tiny')+'…','busy');const opts={language:$('lang').value,task:'transcribe',chunk_length_s:25,stride_length_s:4};let out;try{out=await transcriber(signal,{...opts,no_repeat_ngram_size:4,repetition_penalty:1.15})}catch(_){out=await transcriber(signal,opts)}const cleaned=cleanRepeats(out.text||'');if(revision!==reviewRevision||session!==generation||!$('consent').checked)return;reviewRevision++;renderReview();invalidateAuto();$('statement').value=cleaned.text;$('verified').checked=false;const base=mk==='tiny'?' Coba pilih Whisper Base, atau ketik transkripnya sendiri.':' Ketik atau perbaiki transkripnya sendiri.';if(!cleaned.text)say('asrout','Tidak ada ucapan yang terdengar.'+base,'err');else if(cleaned.garbled)say('asrout','Transkrip kemungkinan kacau (kata yang sama berulang terus). Pengulangan sudah dibuang, tapi periksa teksnya.'+base,'err');else say('asrout','Transkrip siap'+(cut?' (hanya 5 menit pertama)':'')+(cleaned.removed?', '+cleaned.removed+' pengulangan dibuang':'')+'. Periksa dan perbaiki di bawah, lalu lanjut ke Langkah 4.','ok')}catch(e){say('asrout','Transkrip gagal: '+e.message+' Anda bisa mengetik transkrip sendiri, atau coba file audio WAV/MP3.','err')}finally{asrBusy=false;gates()}};
+$('review').onclick=async()=>{if(reviewBusy)return;const revision=reviewRevision,session=generation;try{permission();let ref=$('reference').value.trim(),stmt=$('statement').value.trim();if(!ref||!stmt||!$('verified').checked)throw Error('Isi transkrip (Langkah 3) dan fakta pembanding, lalu centang konfirmasi.');if(ref.length>1500||stmt.length>1500)throw Error('Bandingkan satu pernyataan pendek (maks 1500 karakter).');reviewBusy=true;gates();say('reviewout','Memuat model pembanding teks… (pertama kali bisa lebih dari 30 detik)','busy');if(!nli){const t=await transformers();const id='Xenova/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7';nliTok=await t.AutoTokenizer.from_pretrained(id);nli=await t.AutoModelForSequenceClassification.from_pretrained(id,{dtype:'q8',device:'wasm'})}const inputs=nliTok(ref,{text_pair:stmt});if(inputs.input_ids.dims.at(-1)>512)throw Error('Teks terlalu panjang untuk NLI.');const out=await nli(inputs),dist=scoresFromLogits(Array.from(out.logits.data),nli.config.id2label);if(revision!==reviewRevision||session!==generation||!$('consent').checked||!$('verified').checked)return;reviewPairs.set(JSON.stringify([ref,stmt]),{reference:ref,statement:stmt,...dist});renderReview(dist);dist.contradiction>=flagT?say('reviewout','Skor bertentangan '+pct(dist.contradiction)+', di atas ambang '+Math.round(flagT*100)+'%. Cek sumber dan konteksnya; ini bukan bukti kebohongan.','err'):dist.entailment>=.85?say('reviewout','Teks selaras dengan fakta pembanding. Ini bukan bukti kebenaran.','ok'):dist.neutral>=.85?say('reviewout','Fakta pembanding tidak membahas hal yang sama, jadi tidak bisa disimpulkan.'):say('reviewout','Hubungan kedua teks belum jelas. Periksa secara manual.')}catch(e){say('reviewout','Belum bisa dibandingkan: '+e.message,'err')}finally{reviewBusy=false;gates()}};
 window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});$('consent').onchange=()=>{if(!$('consent').checked){stop();clearData();status('Izin dicabut, jadi sesi dan hasilnya dihapus.')}gates()};draw();
 // V2.2 — candidate extraction and evidence retrieval
 const AUTO_MAX_CLAIMS=12,AUTO_MAX_CHUNKS=2000,AUTO_MAX_BYTES=10*1024*1024;
@@ -410,7 +417,7 @@ let easySummary=null;
 function summarizeStatementChecks(rows,total,processed){
   const size=Number.isInteger(total)&&total>=0?total:0;
   const done=Number.isInteger(processed)?Math.max(0,Math.min(size,processed)):0;
-  const out={candidate_statements:size,processed_statements:done,lie_probability_pct:null,lie_probability_status:'Tidak dapat diestimasi — model terkalibrasi belum tersedia'};
+  const out={candidate_statements:size,processed_statements:done,flag_threshold_pct:Math.round(flagT*100),lie_probability_pct:null,lie_probability_status:'Tidak dapat diestimasi — model terkalibrasi belum tersedia'};
   for(const [prefix,kinds] of [['reference',new Set(['document','manual','public'])],['history',new Set(['history'])]]){
     const assessed=new Set(),flagged=new Set(),supported=new Set();
     for(const row of rows){
@@ -419,7 +426,7 @@ function summarizeStatementChecks(rows,total,processed){
       const v=[d.contradiction,d.entailment,d.neutral];
       if(!v.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||Math.abs(v.reduce((a,b)=>a+b,0)-1)>.001)continue;
       assessed.add(id);
-      if(d.contradiction>=.85)flagged.add(id);
+      if(d.contradiction>=flagT)flagged.add(id);
       if(d.entailment>=.85)supported.add(id);
     }
     Object.assign(out,{
@@ -453,10 +460,10 @@ $('easyExport').onclick=()=>{
 renderEasySummary();
 function fillAutoTable(rows){
   autoRows=rows;$('autoRows').replaceChildren();if(!rows.length)renderEasySummary();
-  const completed=rows.filter(r=>r.dist),flagged=completed.filter(r=>r.dist.contradiction>=.85);
+  const completed=rows.filter(r=>r.dist),flagged=completed.filter(r=>r.dist.contradiction>=flagT);
   $('autoSummary').textContent=rows.length?completed.length+' pasangan selesai · '+flagged.length+' perlu dicek ulang · '+(rows.length-completed.length)+' tanpa hasil':'Belum ada hasil.';
   if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');tr.className='empty';td.colSpan=6;td.textContent='Hasil akan muncul di sini.';tr.append(td);$('autoRows').append(tr)}
-  const labels=['#','Pernyataan','Sumber','Kutipan pembanding','Bertentangan','Status'];
+  const labels=['#','Pernyataan','Sumber','Kutipan pembanding','Skor bertentangan','Status'];
   const cell=(i,content)=>{const td=document.createElement('td');td.dataset.label=labels[i];if(typeof content==='string')td.textContent=content;else td.append(...content);return td};
   for(const r of rows){
     const tr=document.createElement('tr'),e=r.evidence;
@@ -472,14 +479,14 @@ function fillAutoTable(rows){
       parts.push(document.createTextNode(e.text));
     }else parts.push(document.createTextNode('Tidak ditemukan kutipan yang mirip.'));
     tr.append(cell(3,parts),cell(4,r.dist?pct(r.dist.contradiction):'N/A'));
-    const tag=document.createElement('span');tag.className='tag'+(r.dist?(r.dist.contradiction>=.85?' bad':r.dist.entailment>=.85?' ok':''):' warn');tag.textContent=r.status;
+    const tag=document.createElement('span');tag.className='tag'+(r.dist?(r.dist.contradiction>=flagT?' bad':r.dist.entailment>=.85?' ok':''):' warn');tag.textContent=r.status;
     tr.append(cell(5,[tag]));
     $('autoRows').append(tr);
   }
   $('autoExport').disabled=!rows.length;
 }
 function invalidateAuto(clearInputs=false){
-  autoRevision++;fillAutoTable([]);$('retrievalModeStatus').textContent='Metode pencarian: '+($('semanticMode').checked?'semantic + lexical (belum dijalankan)':'lexical (mode ringan)');say('autoStatus','Siap. Pilih minimal satu sumber, lalu jalankan.');
+  autoRevision++;lastAutoMeta=null;fillAutoTable([]);$('retrievalModeStatus').textContent='Metode pencarian: '+($('semanticMode').checked?'semantic + lexical (belum dijalankan)':'lexical (mode ringan)');say('autoStatus','Siap. Pilih minimal satu sumber, lalu jalankan.');
   $('autoConfirm').checked=false;$('publicApprove').checked=false;
   if(clearInputs){$('autoDocs').value='';$('publicQuery').value='';$('autoHistory').checked=true;}
   if(typeof gates==='function')gates();
@@ -540,14 +547,14 @@ $('autoReview').onclick=async()=>{
         $('autoStatus').textContent='Meninjau pasangan '+(rows.length+1)+'/'+result.plan.length+'…';
         try{
           r.dist=await autoScores(p.evidence.text,p.claim);
-          if(r.dist)r.status=r.dist.contradiction>=.85?'Potensi perbedaan — cek konteks':r.dist.entailment>=.85?'Selaras secara tekstual':'Belum dapat dipastikan';
+          if(r.dist)r.status=statusFor(r.dist);
           else r.status='Teks terlalu panjang untuk NLI';
         }catch(e){modelError=true;r.status='Model NLI tidak tersedia';warnings.push('NLI: '+e.message);}
       }else if(p.evidence)r.status='Model NLI tidak tersedia';
       rows.push(r);
       if(current())fillAutoTable(rows);
     }
-    if(current()){renderEasySummary(summarizeStatementChecks(rows,result.count,result.processed));say('autoStatus','Selesai: '+result.processed+'/'+result.count+' kandidat kalimat. '+(result.count>result.processed?'Kandidat sisanya tidak diproses. ':'')+(warnings.length?'Catatan: '+warnings.join(' · '):'Baca kutipan dan sumbernya sebelum menafsirkan hasil. Ringkasan ada di Langkah 5.'),'ok');}
+    if(current()){lastAutoMeta={count:result.count,processed:result.processed};renderEasySummary(summarizeStatementChecks(rows,result.count,result.processed));say('autoStatus','Selesai: '+result.processed+'/'+result.count+' kandidat kalimat. '+(result.count>result.processed?'Kandidat sisanya tidak diproses. ':'')+(warnings.length?'Catatan: '+warnings.join(' · '):'Baca kutipan dan sumbernya sebelum menafsirkan hasil. Ringkasan ada di Langkah 5.'),'ok');}
   }catch(e){if(current()||!autoRunning){renderEasySummary();say('autoStatus','Belum bisa dijalankan: '+e.message,'err')}}
   finally{autoRunning=false;$('autoStatus').classList.remove('busy');gates()}
 };
@@ -645,6 +652,36 @@ $('temporalDownload').onclick=()=>{
   a.href=url;a.download='temporal_quality_v3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 renderTemporal();
+
+
+
+// V3.2: collapse runaway repetition that small Whisper models sometimes produce.
+function cleanRepeats(text){
+  let words=String(text).trim().split(/\s+/).filter(Boolean),removed=0;
+  for(let n=1;n<=6;n++){
+    const out=[];
+    for(let i=0;i<words.length;){
+      const gram=words.slice(i,i+n).join(' ').toLowerCase().replace(/[.,!?;:]/g,'');let reps=1;
+      while(i+(reps+1)*n<=words.length&&words.slice(i+reps*n,i+(reps+1)*n).join(' ').toLowerCase().replace(/[.,!?;:]/g,'')===gram)reps++;
+      if(reps>=3&&gram){out.push(...words.slice(i,i+n));removed+=reps-1;i+=reps*n}else{out.push(words[i]);i++}
+    }
+    words=out;
+  }
+  const uniq=new Set(words.map(w=>w.toLowerCase().replace(/[.,!?;:]/g,''))).size;
+  const garbled=removed>=10||(words.length>=8&&uniq/words.length<.3);
+  return {text:words.join(' '),removed,garbled};
+}
+
+// V3.2: adjustable "perlu dicek ulang" threshold (default 25%).
+function statusFor(d){return d.contradiction>=flagT?'Perlu dicek ulang':d.entailment>=.85?'Selaras secara tekstual':'Belum dapat dipastikan'}
+function applyThreshold(){
+  const raw=Number($('flagThreshold').value);flagT=Math.min(.95,Math.max(.05,(Number.isFinite(raw)?raw:25)/100));
+  const t=Math.round(flagT*100)+'%';document.querySelectorAll('.flagTText').forEach(x=>x.textContent=t);
+  for(const r of autoRows)if(r.dist)r.status=statusFor(r.dist);
+  if(autoRows.length){fillAutoTable(autoRows);if(lastAutoMeta)renderEasySummary(summarizeStatementChecks(autoRows,lastAutoMeta.count,lastAutoMeta.processed))}
+  renderReview(lastDist);
+}
+$('flagThreshold').addEventListener('change',applyThreshold);applyThreshold();
 
 // V3.1: enable buttons only when their step is ready, and say why when not.
 function gates(){
