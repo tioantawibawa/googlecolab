@@ -1,28 +1,28 @@
 # Tipu-tipu Detector
 
-Prototipe riset multimodal yang berjalan sepenuhnya di browser: satu file `index.html`, tanpa server.
+Permainan tebak siapa yang berbohong dari raut wajah dan suara. Satu file `index.html`, tanpa server.
 
-**Penting:** alat ini tidak menentukan apakah seseorang berbohong. Angkanya hanya menggambarkan sinyal wajah/suara dan kecocokan teks. Jangan dipakai untuk keputusan kredit, rekrutmen atau investigasi.
+**Penting:** hasilnya hanya tebakan iseng. Ciri wajah dan suara tidak membuktikan kebohongan. Jangan dipakai untuk menilai atau menuduh orang, apalagi untuk keputusan kredit, rekrutmen atau investigasi.
 
 ## Cara pakai
 
-1. **Rekam:** centang izin, lalu mulai webcam atau pilih file video/audio (maks. 100 MB, 5 menit).
-2. **Hasil pengukuran:** cakupan wajah, gerak wajah (MediaPipe Face Landmarker), nada dan volume suara per jendela waktu.
-3. **Transkrip:** ubah suara jadi teks dengan Whisper Tiny, lalu perbaiki secara manual.
-4. **Cek pernyataan:**
-   - A. cek cepat terhadap satu fakta (NLI mDeBERTa multibahasa);
-   - B. cek otomatis terhadap dokumen (PDF/DOCX/XLSX/TXT/CSV), Wikipedia dan ucapan sebelumnya, opsional dengan pencarian semantik E5.
-5. **Ringkasan:** persentase pernyataan yang perlu dicek ulang dan cakupan pemeriksaan, bisa diunduh sebagai CSV.
+1. **Pilih videonya:** tempel link YouTube (isi detik mulai dan selesai bagian orang bicara), pilih file video, atau pakai kamera.
+2. **Putar dan amati:** tekan Mulai. Untuk YouTube, pilih "Tab ini" dan aktifkan "Bagikan audio tab".
+3. **Lihat tebakannya:** setiap orang diberi skor curiga, dibandingkan dengan orang lain di video yang sama.
+
+Mode YouTube butuh Chrome atau Edge di laptop/komputer, karena memakai berbagi tab (browser tidak bisa membaca isi video YouTube secara langsung).
+
+## Cara menebak
+
+Video dipotong setiap gambarnya berganti mendadak. Skor tiap bagian: senyum sampai ke mata (50%), gerak mata (20%), variasi nada suara (15%), jeda bicara (15%). Bobot ini pilihan sederhana, belum diuji sebagai pendeteksi kebohongan.
 
 ## Privasi
 
-- Rekaman dan dokumen diproses di browser dan tidak diunggah.
-- Model dan library diunduh dari CDN (jsDelivr, Hugging Face, Google Storage, SheetJS).
-- Ke Wikipedia hanya dikirim kata kunci yang Anda tulis, dan hanya setelah Anda centang izinnya.
+Wajah dan suara diolah di browser dan tidak diunggah. Model wajah diunduh dari jsDelivr dan Google Storage. Mode YouTube memuat pemutar dari YouTube.
 
 ## Menjalankan
 
-Buka lewat GitHub Pages, atau jalankan server lokal (webcam butuh HTTPS atau `localhost`):
+Buka lewat GitHub Pages, atau jalankan server lokal (kamera dan berbagi tab butuh HTTPS atau `localhost`):
 
 ```
 python3 -m http.server 8000
