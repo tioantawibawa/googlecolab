@@ -1,0 +1,9 @@
+{
+  "format": "tipu-tipu-model",
+  "version": 1,
+  "defaultWeights": { "duchenne": 0.5, "eyes": 0.2, "variation": 0.15, "pause": 0.15 },
+  "learnedWeights": null,
+  "useLearned": true,
+  "updatedAt": null,
+  "videos": []
+}

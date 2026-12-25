@@ -45,6 +45,10 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);borde
 summary{cursor:pointer;font-weight:600;padding:6px 0}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hidden{display:none!important}
+.labels{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.labels span{font-weight:600;margin-right:4px}.labels button{min-height:40px;padding:6px 12px}
+.weights{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:14.5px;margin:8px 0}
+.weights b{font-weight:600}
 @media(max-width:480px){.person{grid-template-columns:96px 1fr}}
 </style></head><body>
 <main>
@@ -112,18 +116,35 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
     <p>Ciri-ciri ini <b>tidak membuktikan</b> kebohongan. Orang jujur bisa gugup atau tersenyum lebar, dan pembohong bisa tenang. Jangan dipakai untuk menilai atau menuduh orang sungguhan.</p>
   </details>
 </section>
+<section class="card" aria-labelledby="h4s">
+  <h2 id="h4s"><span class="no">4</span>Ajari modelnya</h2>
+  <p>Kalau Anda tahu siapa yang benar-benar berbohong (misalnya dari jawaban di akhir game show), tandai di langkah 3 lalu simpan. Setelah ada label dari minimal 3 video, bobot skor disesuaikan dari label itu dan dipakai untuk video berikutnya.</p>
+  <div id="modelInfo"></div>
+  <div class="row">
+    <button id="exportModel">Ekspor model (JSON)</button>
+    <button id="importModel">Impor model</button>
+    <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="toggleLearned">Kembali ke bobot awal</button>
+    <button id="clearLabels">Hapus semua label</button>
+  </div>
+  <p id="modelStatus" class="status hidden" role="status"></p>
+  <small>Label dan bobot disimpan di browser ini saja, tidak diunggah. Ekspor file JSON-nya supaya tidak hilang saat data browser dihapus. Bobot hasil belajar dari beberapa klip game show tetap bukan pendeteksi kebohongan yang teruji.</small>
+</section>
 <small>Wajah dan suara diolah di browser Anda dan tidak diunggah. Model pendeteksi wajah diunduh dari jsDelivr dan Google. Mode YouTube memuat pemutar dari YouTube.</small>
 </main>
 
 <script type="module">
+import * as M from './model.js';
+const {INTERVAL,FACE,SIGNALS}=M;
 const $=id=>document.getElementById(id),v=$('v');
-const INTERVAL=150,CUT=9,MAX_SECONDS=300;
+const CUT=9,MAX_SECONDS=300,STORE='tipuTipu.model.v1';
 let source='yt',detector=null,stream=null,ctx=null,analyser=null,fileNode=null,timer=null,player=null,objectURL=null;
 let records=[],seen=0,used=0,segments=[],seg=null,prevFrame=null,active=false,busy=false,startedAt=0,range={from:0,to:Infinity},run=0;
 
 const status=(text,kind='')=>{$('status').textContent=text;$('status').className='status '+kind};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-const sd=a=>{if(a.length<3)return null;const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
 
 function buttons(){
   $('start').disabled=active||busy||!$('consent').checked;
@@ -257,7 +278,7 @@ function release(){
 function finish(){
   if(!active)return;
   run++;release();buttons();
-  render(rank(segments));
+  render(M.rank(segments,weights()));
 }
 $('start').onclick=start;$('stop').onclick=finish;
 $('next').onclick=()=>{seg=null;status('Giliran orang berikutnya. Silakan bicara.')};
@@ -276,19 +297,6 @@ function voice(){
   return {db,loud:true,pitch:idx<0?null:sr/(lo+idx)};
 }
 
-// Facial movements shown live, in the charts and in the detail tables.
-const FACE=[
-  ['blink','Kedip / mata tertutup',['eyeBlinkLeft','eyeBlinkRight']],
-  ['squint','Mata menyipit',['eyeSquintLeft','eyeSquintRight']],
-  ['wide','Mata membelalak',['eyeWideLeft','eyeWideRight']],
-  ['browUp','Alis bagian dalam naik',['browInnerUp']],
-  ['browDown','Alis mengernyit',['browDownLeft','browDownRight']],
-  ['smile','Senyum',['mouthSmileLeft','mouthSmileRight']],
-  ['frown','Sudut bibir turun',['mouthFrownLeft','mouthFrownRight']],
-  ['press','Bibir ditekan',['mouthPressLeft','mouthPressRight']],
-  ['pucker','Bibir mengerucut',['mouthPucker']],
-  ['jaw','Rahang terbuka',['jawOpen']],
-];
 for(const [key,label] of FACE){
   const box=document.createElement('div');
   box.innerHTML='<div class="meter"><span>'+label+'</span><span id="n_'+key+'">—</span></div><div class="bar"><i id="b_'+key+'"></i></div>';
@@ -333,7 +341,7 @@ function sample(){
   const t=source==='yt'?player.getCurrentTime():source==='file'?v.currentTime:(performance.now()-startedAt)/1000;
   const sound=voice(),record={t,person:null,pitch:sound?.pitch??null,db:sound?.db??null};
   records.push(record);seen++;
-  const face=readFace(result);
+  const face=M.readFace(result);
   if(!face){showLive(null,sound);return}
   used++;
   if(!seg){seg={faces:[],voices:[],best:-1,thumb:''};segments.push(seg)}
@@ -343,68 +351,9 @@ function sample(){
   if(face.size>seg.best){seg.best=face.size;seg.thumb=snapshot()}
   showLive(face.values,sound);
 }
-// Frames with nobody, several people at once or a tiny face are skipped.
-function readFace(result){
-  if(result.faceLandmarks.length!==1||!result.faceBlendshapes.length)return null;
-  const marks=result.faceLandmarks[0],xs=marks.map(p=>p.x),ys=marks.map(p=>p.y);
-  const width=Math.max(...xs)-Math.min(...xs),size=width*(Math.max(...ys)-Math.min(...ys));
-  if(size<.01)return null;
-  const m=Object.fromEntries(result.faceBlendshapes[0].categories.map(c=>[c.categoryName,c.score]));
-  const of=names=>avg(names.map(n=>m[n]||0));
-  return {
-    size,
-    values:Object.fromEntries(FACE.map(([key,,names])=>[key,of(names)])),
-    look:['In','Out','Up','Down'].map(d=>of(['eyeLook'+d+'Left','eyeLook'+d+'Right'])),
-    nose:{x:marks[1].x/width,y:marks[1].y/width},
-  };
-}
-
-const SIGNALS=[
-  {key:'duchenne',weight:.5,label:'senyum lebar sampai ke mata'},
-  {key:'eyes',weight:.2,label:'mata banyak bergerak'},
-  {key:'variation',weight:.15,label:'nada suara naik-turun'},
-  {key:'pause',weight:.15,label:'banyak jeda saat bicara'},
-];
-function measure(s){
-  const smile=avg(s.faces.map(f=>f.smile*(1+f.squint)));
-  // A blink is counted each time the eyes go from open to closed.
-  let blinks=0,shut=false;
-  for(const f of s.faces){if(!shut&&f.blink>.45){blinks++;shut=true}else if(f.blink<.3)shut=false}
-  const seconds=s.faces.length*INTERVAL/1000;
-  const head=avg(s.faces.slice(1).map((f,i)=>Math.hypot(f.nose.x-s.faces[i].nose.x,f.nose.y-s.faces[i].nose.y)));
-  const extra={
-    ...Object.fromEntries(FACE.map(([key])=>[key,mean(s.faces,key)])),
-    blinkRate:blinks*60/seconds,blinks,head,seconds,frames:s.faces.length,
-    pitchHz:mean(s.voices,'pitch'),volume:mean(s.voices,'db'),
-  };
-  const eyes=avg(s.faces.slice(1).map((f,i)=>avg(f.look.map((x,j)=>Math.abs(x-s.faces[i].look[j])))));
-  const pitches=s.voices.map(x=>x.pitch).filter(Number.isFinite),spread=sd(pitches);
-  return {...extra,duchenne:smile,eyes,variation:spread===null?null:spread/avg(pitches),pause:pitches.length?s.voices.filter(x=>!x.loud).length/s.voices.length:null};
-}
-// Scores are relative: each person is compared only with the others in the same video.
-function rank(list){
-  const people=list.filter(s=>s.faces.length>=5).map((s,i)=>({number:i+1,thumb:s.thumb,values:measure(s),points:0,weight:0,reasons:[]}));
-  for(const {key,weight,label} of SIGNALS){
-    const have=people.filter(p=>Number.isFinite(p.values[key]));
-    if(have.length<2)continue;
-    const xs=have.map(p=>p.values[key]),min=Math.min(...xs),max=Math.max(...xs);
-    if(max-min<1e-6)continue;
-    for(const p of have){
-      const rel=(p.values[key]-min)/(max-min);
-      p.points+=weight*rel;p.weight+=weight;
-      if(rel>=.7)p.reasons.push(label);
-    }
-  }
-  for(const p of people)p.score=p.weight?Math.round(100*p.points/p.weight):0;
-  return people;
-}
-
 // Rows of each person's detail table: key, label, decimals, weight in the score.
 const DETAIL=[
-  ['duchenne','Senyum lebar sampai ke mata',2,50],
-  ['eyes','Gerak bola mata',3,20],
-  ['variation','Nada suara naik-turun',2,15],
-  ['pause','Porsi jeda saat bicara',2,15],
+  ...SIGNALS.map(({key,name})=>[key,name,key==='eyes'?3:2,true]),
   ['blinkRate','Kedipan per menit',0],
   ...FACE.map(([key,label])=>[key,label,2]),
   ['head','Gerak kepala',3],
@@ -427,7 +376,7 @@ function compare(value,everyone){
 }
 function details(person,people){
   const box=el('details');
-  const rows=DETAIL.map(([key,label,digits,weight])=>[[label],[fmt(person.values[key],digits)],compare(person.values[key],people.map(p=>p.values[key])),[weight?weight+'%':'info saja']]);
+  const rows=DETAIL.map(([key,label,digits,weight])=>[[label],[fmt(person.values[key],digits)],compare(person.values[key],people.map(p=>p.values[key])),[weight?Math.round(100*weights()[key])+'%':'info saja']]);
   box.append(el('summary','','Rincian gerak wajah dan suara'),
     el('small','','Terbaca '+person.values.frames+' frame (±'+fmt(person.values.seconds,1)+' detik), '+person.values.blinks+' kedipan. Pembanding = rata-rata semua orang di video ini.'),
     table(['Yang diukur','Nilai','Dibanding yang lain','Bobot skor'],rows));
@@ -476,6 +425,75 @@ $('csv').onclick=()=>{
   const url=URL.createObjectURL(new Blob([text],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='tipu_tipu_detail.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
+// ---------- Labels and learning ----------
+let model=M.emptyModel(),labels=[],lastSource=null;
+const weights=()=>M.activeWeights(model);
+function labelPicker(person){
+  const box=el('div','labels'),i=person.number-1;box.setAttribute('role','group');box.setAttribute('aria-label','Label Orang ke-'+person.number);
+  box.append(el('span','','Sebenarnya:'));
+  const opts=[['liar','Bohong'],['honest','Jujur'],['unknown','Tidak tahu']],btns=[];
+  for(const [key,text] of opts){
+    const b=el('button','',text);b.setAttribute('aria-pressed',String(labels[i]===key));
+    b.onclick=()=>{labels[i]=key;btns.forEach((x,j)=>x.setAttribute('aria-pressed',String(opts[j][0]===key)))};
+    btns.push(b);box.append(b);
+  }
+  return box;
+}
+function saveLabels(people,button){
+  if(!labels.some(l=>l!=='unknown'))return modelNote('Tandai dulu minimal satu orang sebagai Bohong atau Jujur.','err');
+  const before=M.summary(model.videos).ready;
+  model=M.learn(model,M.videoRecord(people,labels,{source:lastSource}));
+  keep();showModel();
+  button.disabled=true;button.textContent='Label tersimpan';
+  document.querySelectorAll('.labels button').forEach(b=>b.disabled=true);
+  const s=M.summary(model.videos);
+  modelNote(s.ready?(before?'Label tersimpan dan bobot diperbarui. Bobot baru dipakai mulai video berikutnya.':'Label tersimpan. Sudah cukup data, jadi bobot sekarang disesuaikan dari label Anda.'):'Label tersimpan. Butuh label dari '+Math.max(0,M.MIN_VIDEOS-s.videos)+' video lagi'+(s.liars&&s.honest?'':', dengan orang yang Bohong dan yang Jujur,')+' sebelum bobot disesuaikan.','ok');
+}
+function modelNote(text,kind=''){const n=$('modelStatus');n.textContent=text;n.className='status '+kind}
+function keep(){try{localStorage.setItem(STORE,JSON.stringify(model))}catch{modelNote('Browser tidak mengizinkan penyimpanan. Ekspor model supaya label tidak hilang.','err')}}
+function showModel(){
+  const s=M.summary(model.videos),w=weights(),learned=model.useLearned&&model.learnedWeights;
+  const box=$('modelInfo');box.replaceChildren();
+  box.append(el('p','',(learned?'Skor sekarang memakai bobot hasil belajar.':model.learnedWeights?'Skor sekarang memakai bobot awal (bobot hasil belajar tersimpan, tapi tidak dipakai).':'Skor sekarang memakai bobot awal.')+' Label tersimpan: '+s.videos+' video, '+s.people+' orang ('+s.liars+' bohong, '+s.honest+' jujur).'));
+  const grid=el('div','weights');grid.append(el('b','','Sinyal'),el('b','','Bobot awal'),el('b','','Dipakai sekarang'));
+  for(const {key,name} of SIGNALS)grid.append(el('span','',name),el('span','',Math.round(100*model.defaultWeights[key])+'%'),el('span','',Math.round(100*w[key])+'%'));
+  box.append(grid);
+  if(s.ready){
+    const e=M.evaluate(model.videos,model.defaultWeights);
+    if(e.tested)box.append(el('small','','Uji tinggalkan-satu-video: tebakan teratas benar di '+e.learnedHits+' dari '+e.tested+' video dengan bobot hasil belajar, '+e.defaultHits+' dari '+e.tested+' dengan bobot awal, dan sekitar '+fmt(e.chance,1).replace('.',',')+' dari '+e.tested+' kalau asal tebak. Dengan data sesedikit ini, angka ini masih bisa kebetulan.'));
+  }else box.append(el('small','','Bobot disesuaikan setelah ada label dari minimal '+M.MIN_VIDEOS+' video, dengan orang yang Bohong dan yang Jujur.'));
+  $('toggleLearned').textContent=learned?'Kembali ke bobot awal':'Pakai bobot hasil belajar';
+  $('toggleLearned').disabled=!model.learnedWeights;
+  $('clearLabels').disabled=!model.videos.length;
+}
+async function loadModel(){
+  let base=M.emptyModel();
+  try{const r=await fetch('./model.json',{cache:'no-cache'});if(r.ok)base=M.parseModel(await r.json())}catch{}
+  try{const saved=localStorage.getItem(STORE);model=saved?M.refit({...M.parseModel(JSON.parse(saved)),defaultWeights:base.defaultWeights}):base}catch{model=base}
+  showModel();
+}
+$('exportModel').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(model,null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download='tipu-tipu-model.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('importModel').onclick=()=>$('importFile').click();
+$('importFile').onchange=async()=>{
+  const f=$('importFile').files[0];$('importFile').value='';if(!f)return;
+  try{
+    if(f.size>5*1024*1024)throw Error('File terlalu besar.');
+    const m=M.parseModel(JSON.parse(await f.text()));
+    if(model.videos.length&&!confirm('Ganti '+model.videos.length+' video berlabel di browser ini dengan isi file?'))return;
+    model=M.refit(m);keep();showModel();
+    modelNote('Model diimpor: '+M.summary(model.videos).videos+' video berlabel.','ok');
+  }catch(e){modelNote('Gagal impor: '+(e instanceof SyntaxError?'isi file bukan JSON.':e.message),'err')}
+};
+$('toggleLearned').onclick=()=>{model={...model,useLearned:!model.useLearned};keep();showModel();modelNote(model.useLearned?'Bobot hasil belajar dipakai lagi.':'Kembali ke bobot awal. Label Anda tetap tersimpan.','ok')};
+$('clearLabels').onclick=()=>{
+  if(!confirm('Hapus semua '+model.videos.length+' video berlabel di browser ini? Ekspor dulu kalau masih ingin menyimpannya.'))return;
+  model={...model,videos:[],learnedWeights:null,useLearned:true};keep();showModel();modelNote('Semua label dihapus. Skor kembali memakai bobot awal.','ok');
+};
+loadModel();
+
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function render(people){
   const box=$('result');box.replaceChildren();timeline();
@@ -490,6 +508,7 @@ function render(people){
     box.append(el('p','verdict','🚨 Tebakan: Orang ke-'+top.number+' yang berbohong'));
     box.append(el('p','muted',(top.score-order[1].score<10?'Bedanya tipis, jadi tebakan ini lemah. ':'')+'Ini tebakan iseng, bukan bukti. Bisa saja salah.'));
   }
+  labels=people.map(()=>'unknown');lastSource=source;
   for(const p of order){
     const card=el('div','person'+(!alone&&p===top?' top':'')),img=el('img'),info=el('div');
     img.src=p.thumb;img.alt='Orang ke-'+p.number;info.append(el('b','','Orang ke-'+p.number));
@@ -497,7 +516,12 @@ function render(people){
       const bar=el('div','bar'),fill=el('i');fill.style.width=p.score+'%';bar.append(fill);
       info.append(el('div','',(p===top?'Ditebak BERBOHONG':'Ditebak jujur')+' · skor curiga '+p.score+'/100'),bar,el('small','',p.reasons.length?'Menonjol: '+p.reasons.join(', ')+'.':'Tidak ada yang menonjol.'));
     }
-    card.append(img,info,details(p,people));box.append(card);
+    card.append(img,info,details(p,people),labelPicker(p));box.append(card);
+  }
+  if(!alone){
+    const save=el('button','primary','Simpan label video ini'),note=el('small','','Tandai minimal satu orang, lalu simpan. Orang yang ditandai "Tidak tahu" tidak dipakai untuk belajar.');
+    save.id='saveLabels';save.onclick=()=>saveLabels(people,save);
+    box.append(el('h3','','Siapa yang benar-benar berbohong?'),note,save);
   }
   status(alone?'Selesai, tapi belum bisa menebak.':'Selesai. Lihat tebakannya di langkah 3.',alone?'err':'ok');
 }
